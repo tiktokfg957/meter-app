@@ -1,7 +1,7 @@
 package com.example.meterreader
 
 import android.app.Application
-import com.yandex.mobile.ads.MobileAds
+import com.yandex.mobile.ads.common.MobileAds
 
 class MyApplication : Application() {
     override fun onCreate() {
