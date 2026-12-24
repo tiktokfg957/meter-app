@@ -16,8 +16,18 @@ android {
         versionName "1.0.9"
     }
 
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("KEYSTORE_PATH") ?: "release.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS")
+            keyPassword System.getenv("KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -47,6 +57,7 @@ dependencies {
     implementation 'com.opencsv:opencsv:5.8'
     implementation 'androidx.work:work-runtime-ktx:2.9.0'
     implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'com.yandex.android:mobileads:7.18.5'
     implementation 'com.my.target:mytarget-sdk:5.15.0'   // обновлено с 5.12.1
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 
