@@ -41,8 +41,8 @@ class AddReadingActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnSave.setOnClickListener {
-            val readingStr = binding.etReading.text.toString().trim()
+        binding.btnSaveReading.setOnClickListener {
+            val readingStr = binding.etReadingValue.text.toString().trim()
             if (readingStr.isEmpty()) {
                 Toast.makeText(this, "Введите показание", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -53,7 +53,7 @@ class AddReadingActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-            dbHelper.addReading(meterId, reading, date)
+            dbHelper.insertReading(Reading(meterId = meterId, value = reading, date = date))
             Toast.makeText(this, "Показание добавлено", Toast.LENGTH_SHORT).show()
             finish()
         }
@@ -73,7 +73,7 @@ class AddReadingActivity : AppCompatActivity() {
                     val numbers = Regex("\\d+").findAll(recognizedText).map { it.value }.toList()
                     val firstNumber = numbers.firstOrNull()
                     if (firstNumber != null) {
-                        binding.etReading.setText(firstNumber)
+                        binding.etReadingValue.setText(firstNumber)
                         Toast.makeText(this, "Распознано: $firstNumber", Toast.LENGTH_SHORT).show()
                     } else {
                         Toast.makeText(this, "Не удалось найти число на фото", Toast.LENGTH_SHORT).show()

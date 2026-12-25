@@ -48,6 +48,13 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <Button
+                android:id="@+id/btnCamera"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Распознать показания камерой"
+                android:layout_marginBottom="8dp" />
+
+            <Button
                 android:id="@+id/btnSaveReading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

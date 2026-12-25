@@ -40,7 +40,8 @@ data class ObjectData(
     override fun toString(): String = name
 }
 
-class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "meter.db", null, 4) {
+class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationContext, "meter.db", null, 4) {
+    internal val context: Context = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""

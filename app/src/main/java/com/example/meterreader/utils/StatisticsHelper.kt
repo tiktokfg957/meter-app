@@ -1,6 +1,6 @@
 package com.example.meterreader.utils
 
-import com.example.meterreader.data.DatabaseHelper
+import com.example.meterreader.DatabaseHelper
 import com.example.meterreader.data.model.MeterData
 import com.example.meterreader.data.model.ReadingData
 import java.text.SimpleDateFormat

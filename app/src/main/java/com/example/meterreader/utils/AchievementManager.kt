@@ -2,7 +2,7 @@ package com.example.meterreader.utils
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.example.meterreader.data.DatabaseHelper
+import com.example.meterreader.DatabaseHelper
 import com.example.meterreader.data.model.ReadingData
 import java.text.SimpleDateFormat
 import java.util.*
