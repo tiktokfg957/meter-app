@@ -21,11 +21,11 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
       with:
-        gradle-version: '8.0'
+        gradle-version: '8.9'
 
-    - name: Run unit tests and Android lint
+    - name: Build debug, run tests and lint, verify Yandex SDK
       run: |
-        gradle --no-daemon :app:testReleaseUnitTest :app:lintRelease
+        gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:lintRelease :app:dependencyInsight --dependency com.yandex.android:mobileads --configuration debugRuntimeClasspath
 
     - name: Decode Keystore
       env:
