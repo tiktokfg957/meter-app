@@ -137,21 +137,20 @@ class MainActivity : BaseActivity() {
         }
 
         // ========== БАННЕР ЯНДЕКС (ИСПРАВЛЕННЫЙ) ==========
-        findViewById<FrameLayout>(R.id.bannerContainer).doOnLayout { container ->
+        val bannerContainer = findViewById<FrameLayout>(R.id.bannerContainer)
+        bannerContainer.doOnLayout {
             val bannerView = BannerAdView(this)
-            val widthPx = container.width - container.paddingLeft - container.paddingRight
+            val widthPx = bannerContainer.width - bannerContainer.paddingLeft - bannerContainer.paddingRight
             val bannerWidthDp = (widthPx / resources.displayMetrics.density).roundToInt()
             bannerView.setAdSize(BannerAdSize.sticky(this, bannerWidthDp))
             bannerView.setBannerAdEventListener(object : BannerAdEventListener {
                 override fun onAdLoaded() {
-                    container.apply {
-                        removeAllViews()
-                        addView(bannerView)
-                        visibility = View.VISIBLE
-                    }
+                    bannerContainer.removeAllViews()
+                    bannerContainer.addView(bannerView)
+                    bannerContainer.visibility = View.VISIBLE
                 }
                 override fun onAdFailedToLoad(error: AdRequestError) {
-                    container.visibility = View.GONE
+                    bannerContainer.visibility = View.GONE
                 }
                 override fun onAdClicked() {}
                 override fun onImpression(impressionData: ImpressionData?) {}
