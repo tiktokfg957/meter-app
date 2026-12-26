@@ -6,15 +6,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.*
+import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.yandex.mobile.ads.common.AdRequest
-import com.yandex.mobile.ads.common.AdRequestError
-import com.yandex.mobile.ads.common.ImpressionData
 import com.yandex.mobile.ads.banner.BannerAdEventListener
 import com.yandex.mobile.ads.banner.BannerAdSize
 import com.yandex.mobile.ads.banner.BannerAdView
+import com.yandex.mobile.ads.common.AdRequest
+import com.yandex.mobile.ads.common.AdRequestError
+import com.yandex.mobile.ads.common.ImpressionData
 import java.io.File
 import java.io.FileWriter
 import java.text.SimpleDateFormat
@@ -22,8 +23,11 @@ import java.util.*
 import org.apache.poi.ss.usermodel.*
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import com.opencsv.CSVWriter
+import kotlin.math.roundToInt
 
 class MainActivity : BaseActivity() {
+
+    private var bannerAdView: BannerAdView? = null
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var fabAdd: FloatingActionButton
@@ -133,26 +137,27 @@ class MainActivity : BaseActivity() {
         }
 
         // ========== БАННЕР ЯНДЕКС (ИСПРАВЛЕННЫЙ) ==========
-        val bannerView = BannerAdView(this)
-        bannerView.setAdUnitId("R-M-18995591-1")
-        bannerView.setAdSize(BannerAdSize.stickySize(this, resources.displayMetrics.widthPixels))
-        bannerView.setBannerAdEventListener(object : BannerAdEventListener {
-            override fun onAdLoaded() {
-                findViewById<FrameLayout>(R.id.bannerContainer)?.apply {
-                    removeAllViews()
-                    addView(bannerView)
-                    visibility = View.VISIBLE
+        val bannerContainer = findViewById<FrameLayout>(R.id.bannerContainer)
+        bannerContainer.doOnLayout {
+            val bannerView = BannerAdView(this)
+            val widthPx = bannerContainer.width - bannerContainer.paddingLeft - bannerContainer.paddingRight
+            val bannerWidthDp = (widthPx / resources.displayMetrics.density).roundToInt()
+            bannerView.setAdSize(BannerAdSize.sticky(this, bannerWidthDp))
+            bannerView.setBannerAdEventListener(object : BannerAdEventListener {
+                override fun onAdLoaded() {
+                    bannerContainer.removeAllViews()
+                    bannerContainer.addView(bannerView)
+                    bannerContainer.visibility = View.VISIBLE
                 }
-            }
-            override fun onAdFailedToLoad(error: AdRequestError) {
-                findViewById<FrameLayout>(R.id.bannerContainer)?.visibility = View.GONE
-            }
-            override fun onAdClicked() {}
-            override fun onImpression(impressionData: ImpressionData?) {}
-            override fun onLeftApplication() {}
-            override fun onReturnedToApplication() {}
-        })
-        bannerView.loadAd(AdRequest.Builder().build())
+                override fun onAdFailedToLoad(error: AdRequestError) {
+                    bannerContainer.visibility = View.GONE
+                }
+                override fun onAdClicked() {}
+                override fun onImpression(impressionData: ImpressionData?) {}
+            })
+            bannerAdView = bannerView
+            bannerView.loadAd(AdRequest.Builder("R-M-18995591-1").build())
+        }
         // =================================================
 
         checkOnboarding()
@@ -163,6 +168,12 @@ class MainActivity : BaseActivity() {
         super.onResume()
         loadMeters()
         loadTip()
+    }
+
+    override fun onDestroy() {
+        bannerAdView?.destroy()
+        bannerAdView = null
+        super.onDestroy()
     }
 
     private fun loadMeters() {
