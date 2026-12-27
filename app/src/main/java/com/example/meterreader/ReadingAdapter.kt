@@ -43,11 +43,11 @@ class ReadingAdapter(
 
         // Цветовая индикация разницы
         val color = if (diff > 0) {
-            ContextCompat.getColor(holder.itemView.context, android.R.color.holo_green_dark)
+            ContextCompat.getColor(holder.itemView.context, R.color.success)
         } else if (diff < 0) {
-            ContextCompat.getColor(holder.itemView.context, android.R.color.holo_red_dark)
+            ContextCompat.getColor(holder.itemView.context, R.color.danger)
         } else {
-            Color.GRAY
+            ContextCompat.getColor(holder.itemView.context, R.color.text_secondary)
         }
         holder.tvDiff.setTextColor(color)
 

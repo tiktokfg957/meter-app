@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="@drawable/gradient_background"
+    android:background="@drawable/bg_dialog_winter"
     android:animateLayoutChanges="true">
 
     <TextView
@@ -13,7 +13,7 @@
         android:text="@string/pro_title"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="@android:color/white"
+        android:textColor="@color/text_primary"
         android:layout_marginBottom="16dp"
         android:layout_gravity="center" />
 
@@ -23,20 +23,18 @@
         android:layout_height="wrap_content"
         android:text="@string/pro_features"
         android:textSize="16sp"
-        android:textColor="@android:color/white"
+        android:textColor="@color/text_primary"
         android:lineSpacingExtra="6dp"
         android:layout_marginBottom="24dp" />
 
     <Button
         android:id="@+id/btnInfo"
+        style="@style/WinterButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Скоро будет доступно"
         android:textSize="18sp"
-        android:textStyle="bold"
-        android:backgroundTint="#CCCCCC"
         android:enabled="false"
-        android:padding="12dp"
         android:layout_marginBottom="16dp" />
 
     <TextView
@@ -44,7 +42,7 @@
         android:layout_height="wrap_content"
         android:text="Для активации пробного периода перейдите в настройки → PRO версия"
         android:textSize="12sp"
-        android:textColor="#CCFFFFFF"
+        android:textColor="@color/text_secondary"
         android:gravity="center" />
 
 </LinearLayout>

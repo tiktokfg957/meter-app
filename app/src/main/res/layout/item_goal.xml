@@ -3,10 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
-    app:cardBackgroundColor="#FFFFFF">
+    android:layout_margin="6dp"
+    style="@style/CardView">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,8 +18,8 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="#1E4B6E"
-            android:layout_marginBottom="8dp"/>
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="10dp"/>
 
         <ProgressBar
             android:id="@+id/progressGoal"
@@ -29,22 +27,22 @@
             android:layout_width="match_parent"
             android:layout_height="12dp"
             android:layout_marginBottom="8dp"
-            android:progressTint="?attr/colorAccent" />
+            android:progressTint="@color/accent"
+            android:progressBackgroundTint="@color/accent_soft" />
 
         <TextView
             android:id="@+id/tvGoalProgress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="14sp"
-            android:textColor="#666666"
-            android:layout_marginBottom="12dp"/>
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="8dp"/>
 
         <Button
             android:id="@+id/btnAddProgress"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/WinterButtonText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ Добавить 10 руб"
-            android:textColor="?attr/colorAccent" />
+            android:text="+ Добавить 10 руб" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#64B5F6</color>
-    <color name="colorPrimaryDark">#1E4B6E</color>
-    <color name="colorAccent">#4DD0E1</color>
-    <color name="accent">#4DD0E1</color>
-    <color name="card_dark">#252A31</color>
+    <!-- Brand colors -->
+    <color name="colorPrimary">#2F7FD1</color>
+    <color name="colorPrimaryDark">#1B4F80</color>
+    <color name="colorAccent">#4DA3FF</color>
+    <color name="accent">#2F7FD1</color>
+    <color name="accent_dark">#2366AC</color>
+    <color name="on_accent">#FFFFFF</color>
 
     <!-- Semantic theme colors -->
-    <color name="bg_screen">#121418</color>
-    <color name="bg_card">#1E2228</color>
-    <color name="text_primary">#E8EEF5</color>
-    <color name="text_secondary">#A0AAB5</color>
-    <color name="accent_dark">#4DD0E1</color>
+    <color name="bg_screen">#0D1B2A</color>
+    <color name="bg_card">#16283B</color>
+    <color name="text_primary">#EAF3FB</color>
+    <color name="text_secondary">#9FB6CC</color>
+    <color name="accent_soft">#1B3550</color>
+    <color name="divider">#27415D</color>
+    <color name="input_bg">#1B3047</color>
+    <color name="danger">#EF6B6B</color>
+    <color name="success">#6BCB77</color>
+    <color name="warning">#F0B45A</color>
+    <color name="gold">#FFD966</color>
+    <color name="card_dark">#252A31</color>
+
+    <!-- Winter decorations and widgets -->
+    <color name="header_start">#1C5D99</color>
+    <color name="header_end">#0E3A66</color>
+    <color name="winter_gradient_start">#0F2236</color>
+    <color name="winter_gradient_end">#0A1624</color>
+    <color name="widget_bg_start">#14426B</color>
+    <color name="widget_bg_end">#0A243C</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_text_secondary">#BBD9F2</color>
+    <color name="widget_accent">#FFD966</color>
 </resources>

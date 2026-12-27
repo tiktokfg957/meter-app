@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:text="💰 Итого за месяц"
         android:textSize="12sp"
-        android:textColor="#B0E0E0" />
+        android:textColor="@color/widget_text_secondary" />
 
     <TextView
         android:id="@+id/widget_amount"
@@ -20,5 +20,5 @@
         android:text="0 ₽"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="#FFD966" />
+        android:textColor="@color/widget_accent" />
 </LinearLayout>

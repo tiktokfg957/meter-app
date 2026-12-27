@@ -1,8 +1,8 @@
 package com.example.meterreader
 
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
@@ -35,13 +35,21 @@ class ChartActivity : BaseActivity() {
             entries.add(Entry(i.toFloat(), readings[i].value))
         }
 
+        val accentColor = ContextCompat.getColor(this, R.color.accent)
+        val textColor = ContextCompat.getColor(this, R.color.text_primary)
+        lineChart.description.isEnabled = false
+        lineChart.legend.textColor = textColor
+        lineChart.xAxis.textColor = textColor
+        lineChart.axisLeft.textColor = textColor
+        lineChart.axisRight.textColor = textColor
+
         if (entries.isNotEmpty()) {
             val dataSet = LineDataSet(entries, "Показания")
-            dataSet.color = Color.BLUE
-            dataSet.valueTextColor = Color.BLACK
+            dataSet.color = accentColor
+            dataSet.valueTextColor = textColor
             dataSet.lineWidth = 2f
             dataSet.circleRadius = 4f
-            dataSet.setCircleColor(Color.BLUE)
+            dataSet.setCircleColor(accentColor)
 
             val lineData = LineData(dataSet)
             lineChart.data = lineData

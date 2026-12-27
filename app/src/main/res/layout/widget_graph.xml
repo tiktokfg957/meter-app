@@ -12,7 +12,8 @@
         android:layout_height="wrap_content"
         android:text="Нет данных"
         android:textSize="14sp"
-        android:textColor="#FFFFFF" />
+        android:textStyle="bold"
+        android:textColor="@color/widget_text" />
 
     <TextView
         android:id="@+id/widget_reminder"
@@ -20,6 +21,6 @@
         android:layout_height="wrap_content"
         android:text="Напоминание: 1 число"
         android:textSize="12sp"
-        android:textColor="#B0E0E0"
+        android:textColor="@color/widget_text_secondary"
         android:layout_marginTop="4dp" />
 </LinearLayout>

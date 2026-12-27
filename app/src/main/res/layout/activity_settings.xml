@@ -3,13 +3,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="@drawable/gradient_background">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="@drawable/bg_header_gradient"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <ScrollView
@@ -28,26 +29,32 @@
                 android:layout_height="wrap_content"
                 android:text="День напоминания о показаниях"
                 android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
                 android:layout_marginTop="16dp" />
 
             <Spinner
                 android:id="@+id/spinnerReminderDay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
+                android:layout_marginTop="8dp"
+                android:background="@drawable/spinner_background" />
 
             <Button
                 android:id="@+id/btnSaveReminder"
+                style="@style/WinterButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Сохранить день"
-                android:layout_marginTop="16dp" />
+                android:layout_marginTop="12dp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/theme_section_title"
                 android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
                 android:layout_marginTop="24dp" />
 
             <RadioGroup
@@ -61,19 +68,25 @@
                     android:id="@+id/radioLight"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/light_theme" />
+                    android:text="@string/light_theme"
+                    android:textColor="@color/text_primary"
+                    android:buttonTint="@color/accent" />
 
                 <RadioButton
                     android:id="@+id/radioDark"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/dark_theme" />
+                    android:text="@string/dark_theme"
+                    android:textColor="@color/text_primary"
+                    android:buttonTint="@color/accent" />
 
                 <RadioButton
                     android:id="@+id/radioSystem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/system_theme" />
+                    android:text="@string/system_theme"
+                    android:textColor="@color/text_primary"
+                    android:buttonTint="@color/accent" />
             </RadioGroup>
 
         </LinearLayout>

@@ -1,8 +1,8 @@
 package com.example.meterreader
 
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.charts.PieChart
 import com.github.mikephil.charting.data.*
@@ -53,14 +53,27 @@ class StatisticsActivity : BaseActivity() {
             BarEntry(index.toFloat(), monthlyExpenses[month] ?: 0f)
         }
 
+        val accentColor = ContextCompat.getColor(this, R.color.accent)
+        val warningColor = ContextCompat.getColor(this, R.color.warning)
+        val textColor = ContextCompat.getColor(this, R.color.text_primary)
+        barChart.description.isEnabled = false
+        barChart.legend.textColor = textColor
+        barChart.xAxis.textColor = textColor
+        barChart.axisLeft.textColor = textColor
+        barChart.axisRight.textColor = textColor
+        pieChart.description.isEnabled = false
+        pieChart.legend.textColor = textColor
+        pieChart.setEntryLabelColor(textColor)
+
         val values = entries.map { it.y }
         val avg = if (values.isNotEmpty()) values.average().toFloat() else 0f
         val colors = values.map { value ->
-            if (value > avg * 1.3f) Color.rgb(255, 200, 0) else ColorTemplate.MATERIAL_COLORS[0]
+            if (value > avg * 1.3f) warningColor else accentColor
         }
 
         val dataSet = BarDataSet(entries, "Расходы по месяцам")
         dataSet.setColors(colors)
+        dataSet.valueTextColor = textColor
         val barData = BarData(dataSet)
         barChart.data = barData
         barChart.invalidate()
@@ -79,6 +92,7 @@ class StatisticsActivity : BaseActivity() {
         val pieDataSet = PieDataSet(pieEntries, "Доля категорий")
         pieDataSet.colors = ColorTemplate.COLORFUL_COLORS.toList()
         val pieData = PieData(pieDataSet)
+        pieData.setValueTextColor(textColor)
         pieChart.data = pieData
         pieChart.invalidate()
     }

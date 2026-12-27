@@ -1,168 +1,158 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
     android:background="@drawable/gradient_background">
 
-    <androidx.cardview.widget.CardView
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
-        app:cardBackgroundColor="#FFFFFF">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <LinearLayout
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Новый счётчик"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#1E4B6E"
-                android:layout_marginBottom="24dp" />
-
-            <!-- Название -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:boxBackgroundMode="filled"
-                app:boxBackgroundColor="#F5F5F5"
-                app:hintTextColor="#1E4B6E">
-
-                <EditText
-                    android:id="@+id/etMeterName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Название счётчика"
-                    android:inputType="text"
-                    android:textColor="#1E4B6E" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Тип -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:boxBackgroundMode="filled"
-                app:boxBackgroundColor="#F5F5F5"
-                app:hintTextColor="#1E4B6E">
-
-                <EditText
-                    android:id="@+id/etMeterType"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Тип (Вода/Свет/Газ)"
-                    android:inputType="text"
-                    android:textColor="#1E4B6E" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Начальные показания -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:boxBackgroundMode="filled"
-                app:boxBackgroundColor="#F5F5F5"
-                app:hintTextColor="#1E4B6E">
-
-                <EditText
-                    android:id="@+id/etInitialReading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Начальные показания"
-                    android:inputType="numberDecimal"
-                    android:textColor="#1E4B6E" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Тариф -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:boxBackgroundMode="filled"
-                app:boxBackgroundColor="#F5F5F5"
-                app:hintTextColor="#1E4B6E">
-
-                <EditText
-                    android:id="@+id/etTariff"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Тариф (руб/ед.)"
-                    android:inputType="numberDecimal"
-                    android:textColor="#1E4B6E" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Тег -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:boxBackgroundMode="filled"
-                app:boxBackgroundColor="#F5F5F5"
-                app:hintTextColor="#1E4B6E">
-
-                <EditText
-                    android:id="@+id/etTag"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Тег (например, Квартира, Дача)"
-                    android:inputType="text"
-                    android:textColor="#1E4B6E" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Объект -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Объект учёта"
-                android:textColor="#1E4B6E"
-                android:textSize="14sp"
-                android:layout_marginBottom="8dp" />
-
-            <Spinner
-                android:id="@+id/spinnerObject"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                android:background="@drawable/spinner_background" />
+            style="@style/CardView">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:padding="20dp">
 
-                <Button
-                    android:id="@+id/btnSave"
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Сохранить"
-                    android:backgroundTint="?attr/colorAccent"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginEnd="8dp" />
+                    android:text="Новый счётчик"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary"
+                    android:layout_marginBottom="20dp" />
 
-                <Button
-                    android:id="@+id/btnCancel"
-                    android:layout_width="0dp"
+                <!-- Название -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/WinterInputLayout"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Отмена"
-                    android:backgroundTint="#666666"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginStart="8dp" />
+                    android:layout_marginBottom="14dp">
+
+                    <EditText
+                        android:id="@+id/etMeterName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Название счётчика"
+                        android:inputType="text"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Тип -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/WinterInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp">
+
+                    <EditText
+                        android:id="@+id/etMeterType"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Тип (Вода/Свет/Газ)"
+                        android:inputType="text"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Начальные показания -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/WinterInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp">
+
+                    <EditText
+                        android:id="@+id/etInitialReading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Начальные показания"
+                        android:inputType="numberDecimal"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Тариф -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/WinterInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp">
+
+                    <EditText
+                        android:id="@+id/etTariff"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Тариф (руб/ед.)"
+                        android:inputType="numberDecimal"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Тег -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/WinterInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp">
+
+                    <EditText
+                        android:id="@+id/etTag"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Тег (например, Квартира, Дача)"
+                        android:inputType="text"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Объект -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Объект учёта"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="8dp" />
+
+                <Spinner
+                    android:id="@+id/spinnerObject"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="20dp"
+                    android:background="@drawable/spinner_background" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnSave"
+                        style="@style/WinterButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Сохранить"
+                        android:layout_marginEnd="8dp" />
+
+                    <Button
+                        android:id="@+id/btnCancel"
+                        style="@style/WinterButtonOutlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Отмена"
+                        android:layout_marginStart="8dp" />
+                </LinearLayout>
+
             </LinearLayout>
-
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
+        </androidx.cardview.widget.CardView>
+    </ScrollView>
 
 </LinearLayout>

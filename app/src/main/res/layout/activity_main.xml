@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="?android:attr/windowBackground">
+    android:background="@drawable/gradient_background">
 
     <!-- Верхняя панель с заголовком и PRO бейджем -->
     <LinearLayout
@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="12dp">
 
         <TextView
             android:layout_width="0dp"
@@ -22,23 +22,23 @@
             android:text="Мои счётчики"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:textColor="@color/text_primary" />
 
         <TextView
             android:id="@+id/tvProBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text=" ⭐ PRO версия"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="#FFD966"
-            android:paddingHorizontal="16dp"
+            android:textColor="@color/gold"
+            android:paddingHorizontal="14dp"
             android:paddingVertical="8dp"
             android:gravity="center"
             android:clickable="true"
             android:focusable="true"
             android:background="@drawable/pro_badge_background_gradient"
-            android:elevation="6dp" />
+            android:elevation="4dp" />
     </LinearLayout>
 
     <!-- Спиннер выбора объекта -->
@@ -46,7 +46,7 @@
         android:id="@+id/spinnerObjects"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="12dp"
         android:background="@drawable/spinner_background"
         android:padding="8dp" />
 
@@ -57,15 +57,13 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
         android:visibility="gone"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp"
-        style="?attr/cardViewStyle">
+        style="@style/CardView">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvTipTitle"
@@ -74,7 +72,7 @@
                 android:text="💡 Совет по экономии"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorAccent" />
+                android:textColor="@color/accent" />
 
             <TextView
                 android:id="@+id/tvTipText"
@@ -82,7 +80,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textSize="14sp"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="@color/text_primary" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -91,31 +89,33 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="6dp"
-        style="?attr/cardViewStyle">
+        app:cardCornerRadius="20dp"
+        app:cardElevation="4dp"
+        app:cardBackgroundColor="@android:color/transparent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="20dp"
+            android:background="@drawable/bg_header_gradient">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="💰 Итого за месяц"
-                android:textSize="16sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textSize="15sp"
+                android:textColor="@color/widget_text_secondary" />
 
             <TextView
                 android:id="@+id/tvTotalMonth"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="0 ₽"
                 android:textSize="36sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorAccent" />
+                android:textColor="@color/widget_accent" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -123,7 +123,9 @@
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="4dp" />
 
     <!-- КОНТЕЙНЕР ДЛЯ БАННЕРА ЯНДЕКС -->
     <FrameLayout
@@ -143,34 +145,31 @@
 
         <Button
             android:id="@+id/btnStats"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/WinterButtonOutlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
-            android:text="Статистика"
-            android:textAllCaps="false" />
+            android:text="Статистика" />
 
         <Button
             android:id="@+id/btnGoals"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/WinterButtonOutlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
             android:layout_marginEnd="4dp"
-            android:text="Цели"
-            android:textAllCaps="false" />
+            android:text="Цели" />
 
         <Button
             android:id="@+id/btnExportCSV"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/WinterButtonOutlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
-            android:text="CSV"
-            android:textAllCaps="false" />
+            android:text="CSV" />
 
     </LinearLayout>
 
@@ -184,34 +183,31 @@
 
         <Button
             android:id="@+id/btnExportExcel"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/WinterButtonOutlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
-            android:text="Excel"
-            android:textAllCaps="false" />
+            android:text="Excel" />
 
         <Button
             android:id="@+id/btnSettings"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/WinterButtonOutlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
             android:layout_marginEnd="4dp"
-            android:text="Настройки"
-            android:textAllCaps="false" />
+            android:text="Настройки" />
 
         <Button
             android:id="@+id/btnSupport"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/WinterButtonOutlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
-            android:text="Поддержка"
-            android:textAllCaps="false" />
+            android:text="Поддержка" />
 
     </LinearLayout>
 
@@ -221,9 +217,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp"
-        style="?attr/cardViewStyle">
+        style="@style/CardView">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -238,15 +232,14 @@
                 android:layout_weight="1"
                 android:text="📱 Наша страница VK: новости и советы"
                 android:textSize="14sp"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="@color/text_primary" />
 
             <Button
                 android:id="@+id/btnVK"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
+                style="@style/WinterButtonText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Перейти"
-                android:textColor="?attr/colorAccent" />
+                android:text="Перейти" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -257,6 +250,7 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="?attr/colorPrimary" />
+        app:backgroundTint="@color/accent"
+        app:tint="@color/on_accent" />
 
 </LinearLayout>

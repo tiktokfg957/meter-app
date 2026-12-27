@@ -16,6 +16,7 @@ class SupportChatActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val scrollView = androidx.core.widget.NestedScrollView(this)
+        scrollView.setBackgroundResource(R.drawable.gradient_background)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(32, 32, 32, 32)
@@ -25,6 +26,7 @@ class SupportChatActivity : AppCompatActivity() {
             text = "Служба поддержки"
             textSize = 24f
             setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@SupportChatActivity, R.color.text_primary))
             setPadding(0, 0, 0, 16)
         }
         layout.addView(title)
@@ -34,7 +36,7 @@ class SupportChatActivity : AppCompatActivity() {
             text = "Написать в VK",
             description = "Ответим в течение дня",
             icon = "📱",
-            color = ContextCompat.getColor(this, android.R.color.holo_blue_dark)
+            color = ContextCompat.getColor(this, R.color.accent)
         )
         vkCard.setOnClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://vk.com/club237302917")))
@@ -48,7 +50,7 @@ class SupportChatActivity : AppCompatActivity() {
             text = "Заполнить форму",
             description = "Отправьте сообщение анонимно",
             icon = "📝",
-            color = ContextCompat.getColor(this, android.R.color.holo_green_dark)
+            color = ContextCompat.getColor(this, R.color.success)
         )
         formCard.setOnClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://forms.gle/pnYnwALnLjyjMAzU7")))
@@ -63,10 +65,10 @@ class SupportChatActivity : AppCompatActivity() {
 
     private fun createCard(text: String, description: String, icon: String, color: Int): CardView {
         val card = CardView(this).apply {
-            radius = 16f
-            cardElevation = 4f
+            radius = 20f
+            cardElevation = 3f
             setContentPadding(24, 16, 24, 16)
-            setCardBackgroundColor(ContextCompat.getColor(context, android.R.color.white))
+            setCardBackgroundColor(ContextCompat.getColor(context, R.color.bg_card))
         }
         val innerLayout = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -90,7 +92,7 @@ class SupportChatActivity : AppCompatActivity() {
         val descView = TextView(this).apply {
             this.text = description
             textSize = 14f
-            setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
+            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
         }
         textLayout.addView(titleView)
         textLayout.addView(descView)
