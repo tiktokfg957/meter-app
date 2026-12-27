@@ -4,23 +4,15 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.example.meterreader.utils.ThemeManager
 
 abstract class BaseActivity : AppCompatActivity() {
 
     protected lateinit var prefs: SharedPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val theme = prefs.getString("theme", "system")
-        applyTheme(theme)
+        ThemeManager.applySavedTheme(this)
+        prefs = getSharedPreferences(ThemeManager.PREFS_NAME, Context.MODE_PRIVATE)
         super.onCreate(savedInstanceState)
-    }
-
-    private fun applyTheme(theme: String?) {
-        when (theme) {
-            "dark" -> setTheme(R.style.AppTheme_Dark)
-            "light" -> setTheme(R.style.AppTheme)
-            else -> setTheme(R.style.AppTheme)
-        }
     }
 }

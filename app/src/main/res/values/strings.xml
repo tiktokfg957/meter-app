@@ -8,6 +8,7 @@
     <string name="dark_theme">Тёмная тема</string>
     <string name="light_theme">Светлая тема</string>
     <string name="system_theme">Как в системе</string>
+    <string name="theme_section_title">Оформление</string>
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
     <string name="delete">Удалить</string>

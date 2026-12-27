@@ -6,12 +6,14 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.meterreader.databinding.ActivitySettingsBinding
 import com.example.meterreader.utils.ReminderManager
+import com.example.meterreader.utils.ThemeManager
 
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.applySavedTheme(this)
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -19,6 +21,8 @@ class SettingsActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = "Настройки"
+
+        setupThemeSelector()
 
         // === Настройка напоминаний ===
         val days = (1..31).map { it.toString() }.toTypedArray()
@@ -37,6 +41,27 @@ class SettingsActivity : AppCompatActivity() {
             prefs.edit().putInt("reminder_day", selectedDay).apply()
             ReminderManager.scheduleReminder(this)
             Toast.makeText(this, "Напоминание установлено на $selectedDay число", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun setupThemeSelector() {
+        val currentTheme = ThemeManager.getSavedTheme(this)
+        when (currentTheme) {
+            ThemeManager.THEME_LIGHT -> binding.radioLight.isChecked = true
+            ThemeManager.THEME_DARK -> binding.radioDark.isChecked = true
+            else -> binding.radioSystem.isChecked = true
+        }
+
+        binding.radioGroupTheme.setOnCheckedChangeListener { _, checkedId ->
+            val selectedTheme = when (checkedId) {
+                R.id.radioLight -> ThemeManager.THEME_LIGHT
+                R.id.radioDark -> ThemeManager.THEME_DARK
+                R.id.radioSystem -> ThemeManager.THEME_SYSTEM
+                else -> return@setOnCheckedChangeListener
+            }
+            if (selectedTheme != ThemeManager.getSavedTheme(this)) {
+                ThemeManager.saveTheme(this, selectedTheme)
+            }
         }
     }
 
