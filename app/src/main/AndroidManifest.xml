@@ -29,6 +29,7 @@
         <activity android:name=".ChartActivity" />
         <activity android:name=".SettingsActivity" />
         <activity android:name=".StatisticsActivity" />
+        <activity android:name=".ReadingHistoryActivity" />
         <activity android:name=".GoalsActivity" />
         <activity android:name=".AddGoalActivity" />
         <activity android:name=".SupportChatActivity" />

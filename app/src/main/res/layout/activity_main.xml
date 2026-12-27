@@ -191,6 +191,16 @@
             android:text="Excel" />
 
         <Button
+            android:id="@+id/btnHistory"
+            style="@style/WinterButtonOutlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:text="@string/history_button" />
+
+        <Button
             android:id="@+id/btnSettings"
             style="@style/WinterButtonOutlined"
             android:layout_width="0dp"

@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.meterreader.databinding.ActivityAddReadingBinding
 import com.example.meterreader.utils.MLKitHelper
 import java.text.SimpleDateFormat
@@ -31,6 +32,15 @@ class AddReadingActivity : AppCompatActivity() {
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = "Добавить показание"
+
+        val meter = dbHelper.getMeter(meterId)
+        binding.tvMeterInfo.text = if (meter != null) {
+            "${meter.name} · ${meter.type}"
+        } else {
+            "Счётчик"
+        }
+        binding.recyclerViewReadings.layoutManager = LinearLayoutManager(this)
+        refreshHistory()
 
         // Кнопка камеры
         binding.btnCamera.setOnClickListener {
@@ -54,9 +64,21 @@ class AddReadingActivity : AppCompatActivity() {
             }
             val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
             dbHelper.insertReading(Reading(meterId = meterId, value = reading, date = date))
+            refreshHistory()
             Toast.makeText(this, "Показание добавлено", Toast.LENGTH_SHORT).show()
             finish()
         }
+    }
+
+    private fun refreshHistory() {
+        val meter = dbHelper.getMeter(meterId)
+        val readings = dbHelper.getReadingsForMeter(meterId).sortedBy { it.date }
+        binding.recyclerViewReadings.adapter = ReadingAdapter(
+            readings = readings,
+            initialReading = meter?.initialReading ?: 0f,
+            onItemClick = {},
+            onItemLongClick = {}
+        )
     }
 
     private fun openCamera() {

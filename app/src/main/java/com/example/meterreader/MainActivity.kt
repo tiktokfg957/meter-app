@@ -41,6 +41,7 @@ class MainActivity : BaseActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var fabAdd: FloatingActionButton
     private lateinit var btnStats: Button
+    private lateinit var btnHistory: Button
     private lateinit var btnGoals: Button
     private lateinit var btnExportCSV: Button
     private lateinit var btnExportExcel: Button
@@ -66,6 +67,7 @@ class MainActivity : BaseActivity() {
         recyclerView = findViewById(R.id.recyclerView)
         fabAdd = findViewById(R.id.fabAdd)
         btnStats = findViewById(R.id.btnStats)
+        btnHistory = findViewById(R.id.btnHistory)
         btnGoals = findViewById(R.id.btnGoals)
         btnExportCSV = findViewById(R.id.btnExportCSV)
         btnExportExcel = findViewById(R.id.btnExportExcel)
@@ -110,6 +112,10 @@ class MainActivity : BaseActivity() {
 
         btnStats.setOnClickListener {
             startActivity(Intent(this, StatisticsActivity::class.java))
+        }
+
+        btnHistory.setOnClickListener {
+            startActivity(Intent(this, ReadingHistoryActivity::class.java))
         }
 
         btnGoals.setOnClickListener {
