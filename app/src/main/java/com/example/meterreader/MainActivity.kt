@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.*
 import androidx.core.view.doOnLayout
@@ -28,6 +29,14 @@ import kotlin.math.roundToInt
 class MainActivity : BaseActivity() {
 
     private var bannerAdView: BannerAdView? = null
+    private lateinit var bannerContainer: FrameLayout
+    private var isBannerSizePending = false
+    private var isBannerSizeSet = false
+    private var isBannerLoading = false
+    private var hasBannerLoaded = false
+    private var retryBannerWhenRequestCompletes = false
+    private var isActivityStarted = false
+    private var isActivityDestroyed = false
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var fabAdd: FloatingActionButton
@@ -137,31 +146,88 @@ class MainActivity : BaseActivity() {
         }
 
         // ========== БАННЕР ЯНДЕКС (ИСПРАВЛЕННЫЙ) ==========
-        val bannerContainer = findViewById<FrameLayout>(R.id.bannerContainer)
-        bannerContainer.doOnLayout {
-            val bannerView = BannerAdView(this)
-            val widthPx = bannerContainer.width - bannerContainer.paddingLeft - bannerContainer.paddingRight
-            val bannerWidthDp = (widthPx / resources.displayMetrics.density).roundToInt()
-            bannerView.setAdSize(BannerAdSize.sticky(this, bannerWidthDp))
-            bannerView.setBannerAdEventListener(object : BannerAdEventListener {
-                override fun onAdLoaded() {
-                    bannerContainer.removeAllViews()
-                    bannerContainer.addView(bannerView)
-                    bannerContainer.visibility = View.VISIBLE
-                }
-                override fun onAdFailedToLoad(error: AdRequestError) {
-                    bannerContainer.visibility = View.GONE
-                }
-                override fun onAdClicked() {}
-                override fun onImpression(impressionData: ImpressionData?) {}
-            })
-            bannerAdView = bannerView
-            bannerView.loadAd(AdRequest.Builder("R-M-18995591-1").build())
-        }
+        bannerContainer = findViewById(R.id.bannerContainer)
+        initializeBanner()
         // =================================================
 
         checkOnboarding()
         loadMeters()
+    }
+
+    private fun initializeBanner() {
+        if (isActivityDestroyed) return
+        val existingBanner = bannerAdView
+        if (existingBanner != null) {
+            configureBannerSize(existingBanner)
+            return
+        }
+
+        bannerContainer.visibility = View.VISIBLE
+        val bannerView = BannerAdView(this)
+        bannerView.setBannerAdEventListener(object : BannerAdEventListener {
+            override fun onAdLoaded() {
+                if (bannerAdView !== bannerView || isActivityDestroyed) return
+                isBannerLoading = false
+                hasBannerLoaded = true
+                retryBannerWhenRequestCompletes = false
+                bannerContainer.visibility = View.VISIBLE
+            }
+            override fun onAdFailedToLoad(error: AdRequestError) {
+                if (bannerAdView !== bannerView || isActivityDestroyed) return
+                isBannerLoading = false
+                hasBannerLoaded = false
+                val retryAfterReturn = retryBannerWhenRequestCompletes && isActivityStarted
+                retryBannerWhenRequestCompletes = false
+                Log.e("MainActivity", "Yandex banner failed to load: ${error.description}; error=$error")
+                bannerContainer.visibility = View.GONE
+                if (retryAfterReturn) {
+                    bannerContainer.post { loadBannerIfNeeded() }
+                }
+            }
+            override fun onAdClicked() {}
+            override fun onImpression(impressionData: ImpressionData?) {}
+        })
+        bannerContainer.addView(bannerView)
+        bannerAdView = bannerView
+        configureBannerSize(bannerView)
+    }
+
+    private fun configureBannerSize(banner: BannerAdView) {
+        if (isBannerSizeSet || isBannerSizePending || isActivityDestroyed) return
+        bannerContainer.visibility = View.VISIBLE
+        isBannerSizePending = true
+        bannerContainer.doOnLayout {
+            isBannerSizePending = false
+            if (bannerAdView !== banner || isActivityDestroyed) return@doOnLayout
+            val widthPx = bannerContainer.width - bannerContainer.paddingLeft - bannerContainer.paddingRight
+            if (widthPx <= 0) {
+                Log.w("MainActivity", "Yandex banner container has no measured width; will retry on next start")
+                return@doOnLayout
+            }
+            val bannerWidthDp = (widthPx / resources.displayMetrics.density).roundToInt()
+            banner.setAdSize(BannerAdSize.sticky(this, bannerWidthDp))
+            isBannerSizeSet = true
+            loadBannerIfNeeded()
+        }
+    }
+
+    private fun loadBannerIfNeeded() {
+        if (!isActivityStarted || isActivityDestroyed || !isBannerSizeSet || isBannerLoading || hasBannerLoaded) return
+        val banner = bannerAdView ?: return
+        bannerContainer.visibility = View.VISIBLE
+        isBannerLoading = true
+        banner.loadAd(AdRequest.Builder("R-M-18995591-1").build())
+    }
+
+    override fun onStart() {
+        super.onStart()
+        isActivityStarted = true
+        initializeBanner()
+        if (isBannerLoading) {
+            retryBannerWhenRequestCompletes = true
+        } else {
+            loadBannerIfNeeded()
+        }
     }
 
     override fun onResume() {
@@ -170,9 +236,22 @@ class MainActivity : BaseActivity() {
         loadTip()
     }
 
+    override fun onStop() {
+        isActivityStarted = false
+        retryBannerWhenRequestCompletes = false
+        super.onStop()
+    }
+
     override fun onDestroy() {
-        bannerAdView?.destroy()
+        isActivityDestroyed = true
+        isActivityStarted = false
+        isBannerSizePending = false
+        isBannerSizeSet = false
+        isBannerLoading = false
+        hasBannerLoaded = false
+        val banner = bannerAdView
         bannerAdView = null
+        banner?.destroy()
         super.onDestroy()
     }
 
