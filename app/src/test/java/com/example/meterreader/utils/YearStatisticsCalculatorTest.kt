@@ -47,7 +47,9 @@ class YearStatisticsCalculatorTest {
         val january = stat.months[0]
         assertEquals(30.0, january.consumption, 0.001)
         assertEquals(30.0 * 40.0, january.cost, 0.001)
-        assertNull(january.changeVsPrevMonthPercent)
+        // January is compared with December of the previous year.
+        assertEquals(-40.0, january.changeVsPrevMonthPercent!!, 0.001)
+        assertNull(january.changeVsSameMonthLastYearPercent)
     }
 
     @Test
