@@ -197,11 +197,13 @@ object YearStatisticsCalculator {
 
     private class MonthAccumulator {
         var consumption: Double = 0.0
+        var cost: Double = 0.0
         var hasReadings: Boolean = false
         var hasInvalidData: Boolean = false
 
         fun add(acc: Accumulator) {
             consumption += acc.consumption
+            cost += acc.cost
             hasReadings = hasReadings || acc.hasReadings
             hasInvalidData = hasInvalidData || acc.hasInvalidData
         }
