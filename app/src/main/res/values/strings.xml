@@ -23,6 +23,10 @@
     <string name="export_error">Ошибка экспорта</string>
     <string name="statistics">Статистика</string>
     <string name="year_label">Год</string>
+    <string name="resource_type_label">Тип ресурса</string>
+    <string name="unknown_resource_type">Без типа</string>
+    <string name="types_breakdown_title">Расход по типам ресурсов</string>
+    <string name="year_consumption_type_label">Потребление за %1$s год — %2$s</string>
     <string name="metric_consumption">Потребление</string>
     <string name="metric_cost">Стоимость (справочно)</string>
     <string name="cost_reference_warning">Расчёт по текущему тарифу. История тарифов не хранится</string>
@@ -40,7 +44,7 @@
     <string name="year_comparison_value">К прошлому году: %1$s</string>
     <string name="peak_consumption">Пик потребления: %1$s — %2$s</string>
     <string name="chart_by_months_title">Потребление по месяцам</string>
-    <string name="chart_by_type_title">Доля по типам счётчиков</string>
+    <string name="chart_by_type_title">Доля счётчиков выбранного типа</string>
     <string name="months_comparison_title">Сравнение по месяцам</string>
     <string name="meters_by_month_title">Потребление по счётчикам за месяц</string>
     <string name="change_vs_prev_month">К прошлому месяцу: %1$s</string>

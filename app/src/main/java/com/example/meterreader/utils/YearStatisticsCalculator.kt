@@ -1,5 +1,7 @@
 package com.example.meterreader.utils
 
+import java.util.Locale
+
 object YearStatisticsCalculator {
 
     data class MeterInfo(
@@ -43,8 +45,13 @@ object YearStatisticsCalculator {
         val changeVsSameMonthLastYearPercent: Double?
     )
 
-    data class YearStat(
-        val year: Int,
+    /**
+     * Statistics for one resource type. Consumption is never mixed with
+     * other resource types, because the app does not store units reliably.
+     */
+    data class ResourceTypeStat(
+        val resourceTypeKey: String,
+        val resourceType: String,
         val totalConsumption: Double,
         val totalCost: Double,
         val hasData: Boolean,
@@ -54,6 +61,17 @@ object YearStatisticsCalculator {
         val meterMonths: List<MeterMonthStat>
     )
 
+    /**
+     * Year statistics split by resource type. There is no combined total
+     * across different resource types on purpose.
+     */
+    data class YearStat(
+        val year: Int,
+        val types: List<ResourceTypeStat>,
+        val hasData: Boolean,
+        val hasInvalidData: Boolean
+    )
+
     fun calculate(
         year: Int,
         meters: List<MeterInfo>,
@@ -61,14 +79,34 @@ object YearStatisticsCalculator {
         objectId: Long? = null
     ): YearStat {
         val filteredMeters = if (objectId == null) meters else meters.filter { it.objectId == objectId }
-        val meterIds = filteredMeters.map { it.id }.toSet()
         val readingsByMeter = readings
-            .filter { it.meterId in meterIds }
+            .filter { reading -> filteredMeters.any { it.id == reading.meterId } }
             .groupBy { it.meterId }
 
+        val groups = filteredMeters.groupBy { typeKey(it.type) }
+        val types = groups.map { (key, groupMeters) ->
+            val displayName = groupMeters.firstOrNull { it.type.isNotBlank() }?.type?.trim() ?: ""
+            calculateType(year, key, displayName, groupMeters, readingsByMeter)
+        }.sortedWith(compareBy<ResourceTypeStat> { it.resourceType.lowercase(Locale.getDefault()) }.thenBy { it.resourceTypeKey })
+
+        return YearStat(
+            year = year,
+            types = types,
+            hasData = types.any { it.hasData },
+            hasInvalidData = types.any { it.hasInvalidData }
+        )
+    }
+
+    private fun calculateType(
+        year: Int,
+        typeKey: String,
+        displayName: String,
+        typeMeters: List<MeterInfo>,
+        readingsByMeter: Map<Long, List<ReadingInfo>>
+    ): ResourceTypeStat {
         val meterMonthAcc = mutableMapOf<Pair<Long, Int>, Accumulator>()
 
-        for (meter in filteredMeters) {
+        for (meter in typeMeters) {
             val meterReadings = readingsByMeter[meter.id].orEmpty()
                 .sortedWith(compareBy<ReadingInfo> { it.date }.thenBy { it.id })
             var previousValue = meter.initialReading
@@ -96,7 +134,7 @@ object YearStatisticsCalculator {
         val currentMonthTotals = Array(12) { MonthAccumulator() }
         val previousMonthTotals = Array(12) { MonthAccumulator() }
 
-        for (meter in filteredMeters) {
+        for (meter in typeMeters) {
             for (month in 1..12) {
                 val current = meterMonthAcc[meter.id to monthKey(year, month)]
                 if (current != null) currentMonthTotals[month - 1].add(current)
@@ -136,14 +174,14 @@ object YearStatisticsCalculator {
         }
 
         val meterMonths = mutableListOf<MeterMonthStat>()
-        for (meter in filteredMeters) {
+        for (meter in typeMeters) {
             for (month in 1..12) {
                 val acc = meterMonthAcc[meter.id to monthKey(year, month)] ?: Accumulator()
                 meterMonths.add(
                     MeterMonthStat(
                         meterId = meter.id,
                         meterName = meter.name,
-                        type = meter.type,
+                        type = displayName,
                         objectId = meter.objectId,
                         objectName = meter.objectName,
                         month = month,
@@ -157,8 +195,9 @@ object YearStatisticsCalculator {
             }
         }
 
-        return YearStat(
-            year = year,
+        return ResourceTypeStat(
+            resourceTypeKey = typeKey,
+            resourceType = displayName,
             totalConsumption = totalConsumption,
             totalCost = totalCost,
             hasData = hasData,
@@ -168,6 +207,8 @@ object YearStatisticsCalculator {
             meterMonths = meterMonths
         )
     }
+
+    private fun typeKey(type: String): String = type.trim().lowercase(Locale.ROOT)
 
     private fun percentChange(current: MonthAccumulator, previous: MonthAccumulator): Double? {
         if (!current.hasReadings) return null
