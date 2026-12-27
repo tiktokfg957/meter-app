@@ -53,7 +53,7 @@ jobs:
         "$apksigner" verify --verbose --print-certs "$apk"
         jq -e '
           .applicationId == "com.example.meterreader" and
-          .elements[0].versionCode == 16
+          .elements[0].versionCode == 17
         ' "$GITHUB_WORKSPACE/app/build/outputs/apk/release/output-metadata.json"
 
     - name: Upload APK
