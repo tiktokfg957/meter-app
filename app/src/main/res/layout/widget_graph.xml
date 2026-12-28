@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_graph_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -7,19 +8,41 @@
     android:background="@drawable/widget_background">
 
     <TextView
-        android:id="@+id/widget_graph_data"
-        android:layout_width="wrap_content"
+        android:id="@+id/widget_graph_title"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Нет данных"
+        android:text="@string/app_name"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="@color/widget_text" />
+        android:textColor="@color/widget_text"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <ImageView
+        android:id="@+id/widget_graph_image"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginTop="4dp"
+        android:contentDescription="@string/widget_graph_image_desc"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widget_graph_empty"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="@string/no_data"
+        android:textSize="13sp"
+        android:textColor="@color/widget_text_secondary"
+        android:visibility="visible" />
 
     <TextView
         android:id="@+id/widget_reminder"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Напоминание: 1 число"
+        android:text="@string/widget_reminder_disabled"
         android:textSize="12sp"
         android:textColor="@color/widget_text_secondary"
         android:layout_marginTop="4dp" />

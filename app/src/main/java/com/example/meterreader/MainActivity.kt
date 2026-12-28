@@ -24,6 +24,7 @@ import java.util.*
 import org.apache.poi.ss.usermodel.*
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import com.opencsv.CSVWriter
+import com.example.meterreader.widget.WidgetUpdater
 import kotlin.math.roundToInt
 
 class MainActivity : BaseActivity() {
@@ -91,15 +92,21 @@ class MainActivity : BaseActivity() {
         objectAdapter!!.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerObjects.adapter = objectAdapter
 
-        val defaultObject = objectsList.find { it.isDefault } ?: objectsList.firstOrNull()
-        if (defaultObject != null) {
-            currentObjectId = defaultObject.id
-            spinnerObjects.setSelection(objectsList.indexOf(defaultObject))
+        val savedObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
+        val initialObject = objectsList.find { it.id == savedObjectId }
+            ?: objectsList.find { it.isDefault }
+            ?: objectsList.firstOrNull()
+        if (initialObject != null) {
+            currentObjectId = initialObject.id
+            spinnerObjects.setSelection(objectsList.indexOf(initialObject))
+            saveCurrentObjectId(currentObjectId)
         }
 
         spinnerObjects.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
                 currentObjectId = objectsList[position].id
+                saveCurrentObjectId(currentObjectId)
+                WidgetUpdater.updateAll(this@MainActivity)
                 loadMeters()
                 loadTip()
             }
@@ -240,6 +247,14 @@ class MainActivity : BaseActivity() {
         super.onResume()
         loadMeters()
         loadTip()
+        WidgetUpdater.updateAll(this)
+    }
+
+    private fun saveCurrentObjectId(objectId: Long) {
+        getSharedPreferences("settings", MODE_PRIVATE)
+            .edit()
+            .putLong("current_object_id", objectId)
+            .apply()
     }
 
     override fun onStop() {

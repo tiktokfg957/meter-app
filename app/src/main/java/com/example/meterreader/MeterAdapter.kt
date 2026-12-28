@@ -55,6 +55,7 @@ class MeterAdapter(
             val context = holder.itemView.context
             val dbHelper = DatabaseHelper(context)
             dbHelper.deleteMeter(meter.id)
+            com.example.meterreader.widget.WidgetUpdater.updateAll(context)
             val intent = android.content.Intent(context, MainActivity::class.java)
             intent.flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
             context.startActivity(intent)

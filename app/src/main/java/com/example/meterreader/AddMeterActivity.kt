@@ -2,7 +2,7 @@ package com.example.meterreader
 
 import android.os.Bundle
 import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
+import com.example.meterreader.widget.WidgetUpdater
 
 class AddMeterActivity : BaseActivity() {
 
@@ -95,6 +95,7 @@ class AddMeterActivity : BaseActivity() {
             dbHelper.updateMeter(meter)
             Toast.makeText(this, "Счётчик обновлён", Toast.LENGTH_SHORT).show()
         }
+        WidgetUpdater.updateAll(this)
         finish()
     }
 }

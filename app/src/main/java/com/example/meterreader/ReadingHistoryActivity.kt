@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.meterreader.utils.HistoryPeriod
 import com.example.meterreader.utils.ReadingHistoryFilter
 import com.example.meterreader.utils.ReadingHistoryItem
+import com.example.meterreader.widget.WidgetUpdater
 import java.time.LocalDate
 
 class ReadingHistoryActivity : BaseActivity() {
@@ -199,6 +200,7 @@ class ReadingHistoryActivity : BaseActivity() {
             )
             .setPositiveButton(R.string.delete) { _, _ ->
                 dbHelper.deleteReading(item.reading.id)
+                WidgetUpdater.updateAll(this)
                 allItems = ReadingHistoryFilter.buildItems(dbHelper.getAllReadings(), meters)
                 render()
                 Toast.makeText(this, R.string.history_deleted, Toast.LENGTH_SHORT).show()
