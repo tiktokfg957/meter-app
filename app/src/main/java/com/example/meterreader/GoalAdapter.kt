@@ -6,12 +6,14 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 
 class GoalAdapter(
     private val goals: List<Goal>,
     private val dbHelper: DatabaseHelper,
-    private val onDataChanged: () -> Unit
+    private val onDataChanged: () -> Unit,
+    private val onDeleteClick: (Goal) -> Unit
 ) : RecyclerView.Adapter<GoalAdapter.ViewHolder>() {
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -19,6 +21,7 @@ class GoalAdapter(
         val progressBar: ProgressBar = itemView.findViewById(R.id.progressGoal)
         val tvProgress: TextView = itemView.findViewById(R.id.tvGoalProgress)
         val btnAddProgress: Button = itemView.findViewById(R.id.btnAddProgress)
+        val btnDeleteGoal: Button = itemView.findViewById(R.id.btnDeleteGoal)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -29,22 +32,45 @@ class GoalAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val goal = goals[position]
+        val context = holder.itemView.context
         val meter = if (goal.meterId != 0L) dbHelper.getMeter(goal.meterId) else null
-        val description = if (meter != null) "${meter.name}: цель %.2f руб".format(goal.targetAmount)
-            else "Общая цель: %.2f руб".format(goal.targetAmount)
-        holder.tvDescription.text = description
-        holder.progressBar.max = goal.targetAmount.toInt()
-        holder.progressBar.progress = goal.currentAmount.toInt()
-        holder.tvProgress.text = "%.2f / %.2f руб".format(goal.currentAmount, goal.targetAmount)
+        val goalTitle = if (meter != null) {
+            "${meter.name}: цель %.2f руб".format(goal.targetAmount)
+        } else {
+            "Общая цель: %.2f руб".format(goal.targetAmount)
+        }
+        holder.tvDescription.text = goalTitle
+
+        val progressPercent = if (goal.targetAmount > 0f) {
+            (goal.currentAmount / goal.targetAmount * 100f).coerceIn(0f, 100f).toInt()
+        } else {
+            0
+        }
+        holder.progressBar.max = 100
+        holder.progressBar.progress = progressPercent
+
+        val progressText = "%.2f / %.2f руб".format(goal.currentAmount, goal.targetAmount)
+        if (goal.achieved) {
+            holder.tvProgress.text = "$progressText · ${context.getString(R.string.goal_achieved)}"
+            holder.tvProgress.setTextColor(ContextCompat.getColor(context, R.color.success))
+        } else {
+            holder.tvProgress.text = progressText
+            holder.tvProgress.setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+        }
+        holder.btnAddProgress.isEnabled = !goal.achieved
 
         holder.btnAddProgress.setOnClickListener {
-            // Здесь можно добавить диалог для добавления прогресса, но для простоты будем +10 руб
+            if (goal.achieved) return@setOnClickListener
             goal.currentAmount += 10f
             if (goal.currentAmount >= goal.targetAmount) {
                 goal.achieved = true
             }
             dbHelper.updateGoal(goal)
             onDataChanged()
+        }
+
+        holder.btnDeleteGoal.setOnClickListener {
+            onDeleteClick(goal)
         }
     }
 

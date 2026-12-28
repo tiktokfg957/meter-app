@@ -12,6 +12,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.meterreader.databinding.ActivityAddReadingBinding
+import com.example.meterreader.utils.AchievementManager
 import com.example.meterreader.utils.MLKitHelper
 import com.example.meterreader.widget.WidgetUpdater
 import java.text.SimpleDateFormat
@@ -65,6 +66,9 @@ class AddReadingActivity : AppCompatActivity() {
             }
             val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
             dbHelper.insertReading(Reading(meterId = meterId, value = reading, date = date))
+            dbHelper.getMeter(meterId)?.let { meter ->
+                AchievementManager.updateStreak(dbHelper, meter.objectId)
+            }
             WidgetUpdater.updateAll(this)
             refreshHistory()
             Toast.makeText(this, "Показание добавлено", Toast.LENGTH_SHORT).show()

@@ -41,6 +41,7 @@ class AddMeterActivity : BaseActivity() {
 
         meterId = intent.getLongExtra("meter_id", 0)
         if (meterId != 0L) {
+            findViewById<TextView>(R.id.tvMeterFormTitle).text = getString(R.string.edit_meter_title)
             loadMeterData()
         }
 

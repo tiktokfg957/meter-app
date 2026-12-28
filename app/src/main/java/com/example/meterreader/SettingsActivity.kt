@@ -1,6 +1,7 @@
 package com.example.meterreader
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,7 @@ import androidx.core.content.ContextCompat
 import com.example.meterreader.databinding.ActivitySettingsBinding
 import com.example.meterreader.utils.ReminderManager
 import com.example.meterreader.utils.ThemeManager
+import com.example.meterreader.ui.achievements.AchievementsActivity
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -40,6 +42,10 @@ class SettingsActivity : AppCompatActivity() {
 
         setupThemeSelector()
         setupReminderSelector()
+
+        binding.btnAchievements.setOnClickListener {
+            startActivity(Intent(this, AchievementsActivity::class.java))
+        }
     }
 
     private fun setupReminderSelector() {

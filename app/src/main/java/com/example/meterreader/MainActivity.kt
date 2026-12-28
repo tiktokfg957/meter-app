@@ -10,6 +10,7 @@ import android.widget.*
 import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.yandex.mobile.ads.banner.BannerAdEventListener
 import com.yandex.mobile.ads.banner.BannerAdSize
@@ -289,10 +290,26 @@ class MainActivity : BaseActivity() {
                 val intent = Intent(this, AddMeterActivity::class.java)
                 intent.putExtra("meter_id", meter.id)
                 startActivity(intent)
-            }
+            },
+            onDeleteClick = { meter -> confirmDeleteMeter(meter) }
         )
         recyclerView.adapter = adapter
         updateTotalForCurrentMonth()
+    }
+
+    private fun confirmDeleteMeter(meter: Meter) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.meter_delete_title)
+            .setMessage(getString(R.string.meter_delete_message, meter.name))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                dbHelper.deleteMeter(meter.id)
+                WidgetUpdater.updateAll(this)
+                loadMeters()
+                loadTip()
+                Toast.makeText(this, R.string.meter_deleted, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun updateTotalForCurrentMonth() {
@@ -309,7 +326,10 @@ class MainActivity : BaseActivity() {
                 val previous = allReadings.lastOrNull { it.date < currentMonth }
                 val prevValue = previous?.value ?: meter.initialReading
                 val diff = lastOfMonth.value - prevValue
-                totalMonth += diff * meter.tariff
+                // Отрицательная разница не входит в расчёт: данные требуют проверки.
+                if (diff > 0f) {
+                    totalMonth += diff * meter.tariff
+                }
             }
         }
         tvTotalMonth.text = "%.2f ₽".format(totalMonth)

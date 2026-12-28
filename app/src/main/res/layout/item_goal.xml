@@ -38,11 +38,25 @@
             android:textColor="@color/text_secondary"
             android:layout_marginBottom="8dp"/>
 
-        <Button
-            android:id="@+id/btnAddProgress"
-            style="@style/WinterButtonText"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="+ Добавить 10 руб" />
+            android:orientation="horizontal"
+            android:gravity="end">
+
+            <Button
+                android:id="@+id/btnAddProgress"
+                style="@style/WinterButtonText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+ Добавить 10 руб" />
+
+            <Button
+                android:id="@+id/btnDeleteGoal"
+                style="@style/WinterButtonDanger"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/delete" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

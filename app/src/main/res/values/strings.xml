@@ -103,6 +103,21 @@
     <string name="widget_reminder_disabled">Напоминание выключено</string>
     <string name="widget_monthly_title">Расчёт за месяц по тарифу</string>
 
+    <!-- Этап 7: подтверждение удаления и интерфейс -->
+    <string name="monthly_total_title">Расчёт за месяц по тарифу</string>
+    <string name="meter_delete_title">Удалить счётчик?</string>
+    <string name="meter_delete_message">Счётчик «%1$s» будет удалён. Его показания и цели больше не будут отображаться в приложении. Отменить это действие нельзя.</string>
+    <string name="meter_deleted">Счётчик удалён</string>
+    <string name="goal_delete_title">Удалить цель?</string>
+    <string name="goal_delete_message">Цель «%1$s» будет удалена. Отменить это действие нельзя.</string>
+    <string name="goal_deleted">Цель удалена</string>
+    <string name="goal_achieved">Цель достигнута</string>
+    <string name="achievements_title">Достижения</string>
+    <string name="achievement_achieved">Получено</string>
+    <string name="achievement_not_achieved">Не получено</string>
+    <string name="new_meter_title">Новый счётчик</string>
+    <string name="edit_meter_title">Редактировать счётчик</string>
+
     <!-- PRO версия -->
     <string name="pro_title">PRO версия</string>
     <string name="pro_features">✨ Расширенная статистика:\n   • Прогноз расхода на следующий месяц\n   • Сравнение с прошлым годом\n   • Экспорт статистики в PDF\n📊 Экспорт в Excel\n🎨 Дополнительные темы оформления</string>

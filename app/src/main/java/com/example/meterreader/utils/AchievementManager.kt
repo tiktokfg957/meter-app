@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.example.meterreader.DatabaseHelper
 import com.example.meterreader.data.model.ReadingData
+import java.time.YearMonth
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -53,25 +54,26 @@ object AchievementManager {
 
     fun updateStreak(db: DatabaseHelper, objectId: Long) {
         val prefs = db.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val currentMonth = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(Date())
+        val currentMonth = YearMonth.now()
+        val currentMonthKey = currentMonth.toString()
         val lastMonth = prefs.getString(KEY_LAST_MONTH + "_" + objectId, "")
         var streak = prefs.getInt(KEY_STREAK + "_" + objectId, 0)
 
-        if (currentMonth != lastMonth) {
-            // Проверяем, были ли показания в этом месяце
-            val hasReadingThisMonth = hasReadingsInMonth(db, objectId, currentMonth)
+        if (currentMonthKey != lastMonth) {
+            val hasReadingThisMonth = hasReadingsInMonth(db, objectId, currentMonthKey)
             if (hasReadingThisMonth) {
-                if (currentMonth.toInt() == (lastMonth?.toInt() ?: 0) + 1) {
-                    streak++
+                val previousMonth = runCatching { YearMonth.parse(lastMonth) }.getOrNull()
+                streak = if (previousMonth != null && previousMonth.plusMonths(1) == currentMonth) {
+                    streak + 1
                 } else {
-                    streak = 1
+                    1
                 }
             } else {
                 streak = 0
             }
             prefs.edit()
                 .putInt(KEY_STREAK + "_" + objectId, streak)
-                .putString(KEY_LAST_MONTH + "_" + objectId, currentMonth)
+                .putString(KEY_LAST_MONTH + "_" + objectId, currentMonthKey)
                 .apply()
         }
     }
