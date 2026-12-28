@@ -42,7 +42,8 @@ class GoalsActivity : BaseActivity() {
     private fun loadGoals() {
         val dateFormat = SimpleDateFormat("yyyy-MM", Locale.getDefault())
         val currentMonth = dateFormat.format(Date())
-        val goals = dbHelper.getGoalsForMonth(currentMonth)
+        val currentObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
+        val goals = dbHelper.getGoalsForMonth(currentMonth, currentObjectId)
         val adapter = GoalAdapter(
             goals = goals,
             dbHelper = dbHelper,

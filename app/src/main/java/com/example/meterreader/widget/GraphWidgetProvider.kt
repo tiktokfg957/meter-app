@@ -40,9 +40,10 @@ class GraphWidgetProvider : AppWidgetProvider() {
             val dbHelper = DatabaseHelper(appContext)
 
             val meters = dbHelper.getAllMeters(currentObjectId)
-            val meter = WidgetGraphData.selectMeter(meters)
+            val allReadings = dbHelper.getAllReadings()
+            val meter = WidgetGraphData.selectMeter(meters, allReadings)
             val values = if (meter != null) {
-                WidgetGraphData.lastValues(dbHelper.getAllReadings(), meter.id)
+                WidgetGraphData.lastValues(allReadings, meter.id)
             } else {
                 emptyList()
             }

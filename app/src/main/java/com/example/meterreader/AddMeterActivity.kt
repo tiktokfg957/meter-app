@@ -2,6 +2,7 @@ package com.example.meterreader
 
 import android.os.Bundle
 import android.widget.*
+import com.example.meterreader.utils.AchievementManager
 import com.example.meterreader.widget.WidgetUpdater
 
 class AddMeterActivity : BaseActivity() {
@@ -43,6 +44,10 @@ class AddMeterActivity : BaseActivity() {
         if (meterId != 0L) {
             findViewById<TextView>(R.id.tvMeterFormTitle).text = getString(R.string.edit_meter_title)
             loadMeterData()
+        } else {
+            val savedObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
+            val index = objectsList.indexOfFirst { it.id == savedObjectId }
+            if (index >= 0) spinnerObject.setSelection(index)
         }
 
         btnSave.setOnClickListener { saveMeter() }
@@ -91,6 +96,7 @@ class AddMeterActivity : BaseActivity() {
 
         if (meterId == 0L) {
             dbHelper.insertMeter(meter)
+            AchievementManager.evaluate(this, dbHelper)
             Toast.makeText(this, "Счётчик добавлен", Toast.LENGTH_SHORT).show()
         } else {
             dbHelper.updateMeter(meter)

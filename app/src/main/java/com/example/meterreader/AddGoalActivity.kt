@@ -6,6 +6,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
+import com.example.meterreader.utils.AchievementManager
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -26,7 +27,11 @@ class AddGoalActivity : BaseActivity() {
         etTarget = findViewById(R.id.etTarget)
         btnSave = findViewById(R.id.btnSaveGoal)
 
-        val meters = dbHelper.getAllMeters()
+        val currentObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
+        val targetObjectId = if (currentObjectId > 0L) currentObjectId else {
+            (dbHelper.getAllObjects().firstOrNull { it.isDefault } ?: dbHelper.getAllObjects().firstOrNull())?.id ?: 1L
+        }
+        val meters = dbHelper.getAllMeters(targetObjectId)
         val meterNames = meters.map { it.name }.toMutableList()
         meterNames.add(0, "Общая цель (все счётчики)")
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, meterNames)
@@ -55,9 +60,11 @@ class AddGoalActivity : BaseActivity() {
                 targetAmount = target,
                 currentAmount = 0f,
                 month = month,
-                achieved = false
+                achieved = false,
+                objectId = targetObjectId
             )
             dbHelper.insertGoal(goal)
+            AchievementManager.evaluate(this, dbHelper)
             Toast.makeText(this, "Цель добавлена", Toast.LENGTH_SHORT).show()
             finish()
         }

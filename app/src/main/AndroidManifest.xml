@@ -31,6 +31,7 @@
         <activity android:name=".StatisticsActivity" />
         <activity android:name=".ReadingHistoryActivity" />
         <activity android:name=".GoalsActivity" />
+        <activity android:name=".ObjectsActivity" />
         <activity android:name=".AddGoalActivity" />
         <activity android:name=".SupportChatActivity" />
         <activity android:name=".ui.achievements.AchievementsActivity" />

@@ -43,6 +43,10 @@ class SettingsActivity : AppCompatActivity() {
         setupThemeSelector()
         setupReminderSelector()
 
+        binding.btnObjects.setOnClickListener {
+            startActivity(Intent(this, ObjectsActivity::class.java))
+        }
+
         binding.btnAchievements.setOnClickListener {
             startActivity(Intent(this, AchievementsActivity::class.java))
         }

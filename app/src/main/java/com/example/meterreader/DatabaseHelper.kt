@@ -28,7 +28,8 @@ data class Goal(
     var targetAmount: Float = 0f,
     var currentAmount: Float = 0f,
     var month: String = "",
-    var achieved: Boolean = false
+    var achieved: Boolean = false,
+    var objectId: Long = 1
 )
 
 data class ObjectData(
@@ -40,7 +41,15 @@ data class ObjectData(
     override fun toString(): String = name
 }
 
-class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationContext, "meter.db", null, 4) {
+data class ObjectLinkedData(
+    val meters: Int = 0,
+    val readings: Int = 0,
+    val goals: Int = 0
+) {
+    val hasData: Boolean get() = meters > 0 || readings > 0 || goals > 0
+}
+
+class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationContext, "meter.db", null, 5) {
     internal val context: Context = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -85,7 +94,20 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
                 current_amount REAL DEFAULT 0,
                 month TEXT NOT NULL,
                 achieved INTEGER DEFAULT 0,
+                object_id INTEGER NOT NULL DEFAULT 1,
                 FOREIGN KEY(meter_id) REFERENCES meters(id) ON DELETE CASCADE
+            )
+        """)
+
+        createAchievementsTable(db, false)
+    }
+
+    private fun createAchievementsTable(db: SQLiteDatabase, ifNotExists: Boolean) {
+        val clause = if (ifNotExists) "IF NOT EXISTS " else ""
+        db.execSQL("""
+            CREATE TABLE ${clause}achievements (
+                id TEXT PRIMARY KEY,
+                unlocked_at INTEGER NOT NULL
             )
         """)
     }
@@ -102,6 +124,12 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
             """)
             db.execSQL("INSERT INTO objects (name, is_default) VALUES ('Моя квартира', 1)")
             db.execSQL("ALTER TABLE meters ADD COLUMN object_id INTEGER DEFAULT 1")
+        }
+        if (oldVersion < 5) {
+            // Safe additive migration: old goals stay linked to the default object,
+            // existing rows are not modified or deleted.
+            db.execSQL("ALTER TABLE goals ADD COLUMN object_id INTEGER DEFAULT 1")
+            createAchievementsTable(db, true)
         }
     }
 
@@ -149,6 +177,91 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
         db.delete("objects", "id = ?", arrayOf(id.toString()))
     }
 
+    fun setDefaultObject(objectId: Long) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val clear = ContentValues().apply { put("is_default", 0) }
+            db.update("objects", clear, null, null)
+            val set = ContentValues().apply { put("is_default", 1) }
+            db.update("objects", set, "id = ?", arrayOf(objectId.toString()))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getObjectLinkedData(objectId: Long): ObjectLinkedData {
+        val db = readableDatabase
+        val meters = countByQuery(db, "SELECT COUNT(*) FROM meters WHERE object_id = ?", arrayOf(objectId.toString()))
+        val readings = countByQuery(
+            db,
+            "SELECT COUNT(*) FROM readings WHERE meter_id IN (SELECT id FROM meters WHERE object_id = ?)",
+            arrayOf(objectId.toString())
+        )
+        val goals = countByQuery(
+            db,
+            "SELECT COUNT(*) FROM goals WHERE object_id = ? OR meter_id IN (SELECT id FROM meters WHERE object_id = ?)",
+            arrayOf(objectId.toString(), objectId.toString())
+        )
+        return ObjectLinkedData(meters, readings, goals)
+    }
+
+    private fun countByQuery(db: SQLiteDatabase, sql: String, args: Array<String>): Int {
+        db.rawQuery(sql, args).use { cursor ->
+            return if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+    }
+
+    /**
+     * Переносит все счётчики, показания и цели объекта [fromObjectId]
+     * в объект [toObjectId] и удаляет пустой исходный объект.
+     * Пользовательские данные не удаляются.
+     */
+    fun moveObjectData(fromObjectId: Long, toObjectId: Long) {
+        if (fromObjectId == toObjectId) return
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL(
+                "UPDATE meters SET object_id = ? WHERE object_id = ?",
+                arrayOf(toObjectId, fromObjectId)
+            )
+            db.execSQL(
+                "UPDATE goals SET object_id = ? WHERE object_id = ?",
+                arrayOf(toObjectId, fromObjectId)
+            )
+            db.delete("objects", "id = ?", arrayOf(fromObjectId.toString()))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    /**
+     * Удаляет объект и все его счётчики, показания и цели.
+     * Вызывать только после явного подтверждения пользователя.
+     */
+    fun deleteObjectWithData(objectId: Long) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL(
+                "DELETE FROM readings WHERE meter_id IN (SELECT id FROM meters WHERE object_id = ?)",
+                arrayOf(objectId)
+            )
+            db.execSQL(
+                "DELETE FROM goals WHERE object_id = ? OR meter_id IN (SELECT id FROM meters WHERE object_id = ?)",
+                arrayOf(objectId, objectId)
+            )
+            db.delete("meters", "object_id = ?", arrayOf(objectId.toString()))
+            db.delete("objects", "id = ?", arrayOf(objectId.toString()))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     // Meters
     fun insertMeter(meter: Meter): Long {
         val db = writableDatabase
@@ -174,6 +287,11 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
             put("object_id", meter.objectId)
         }
         db.update("meters", values, "id = ?", arrayOf(meter.id.toString()))
+        // Цели счётчика переезжают вместе со счётчиком в другой объект.
+        db.execSQL(
+            "UPDATE goals SET object_id = ? WHERE meter_id = ?",
+            arrayOf(meter.objectId, meter.id)
+        )
     }
 
     fun getAllMeters(objectId: Long? = null): List<Meter> {
@@ -295,6 +413,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
             put("current_amount", goal.currentAmount)
             put("month", goal.month)
             put("achieved", if (goal.achieved) 1 else 0)
+            put("object_id", goal.objectId)
         }
         return db.insert("goals", null, values)
     }
@@ -307,15 +426,16 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
             put("current_amount", goal.currentAmount)
             put("month", goal.month)
             put("achieved", if (goal.achieved) 1 else 0)
+            put("object_id", goal.objectId)
         }
         db.update("goals", values, "id = ?", arrayOf(goal.id.toString()))
     }
 
-    fun getGoalsForMonth(month: String, meterId: Long? = null): List<Goal> {
+    fun getGoalsForMonth(month: String, objectId: Long? = null): List<Goal> {
         val goals = mutableListOf<Goal>()
         val db = readableDatabase
-        val selection = if (meterId == null) "month = ?" else "month = ? AND meter_id = ?"
-        val args = if (meterId == null) arrayOf(month) else arrayOf(month, meterId.toString())
+        val selection = if (objectId == null) "month = ?" else "month = ? AND object_id = ?"
+        val args = if (objectId == null) arrayOf(month) else arrayOf(month, objectId.toString())
         val cursor = db.query("goals", null, selection, args, null, null, null)
         while (cursor.moveToNext()) {
             goals.add(
@@ -325,12 +445,42 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context.applicationCon
                     targetAmount = cursor.getFloat(cursor.getColumnIndexOrThrow("target_amount")),
                     currentAmount = cursor.getFloat(cursor.getColumnIndexOrThrow("current_amount")),
                     month = cursor.getString(cursor.getColumnIndexOrThrow("month")),
-                    achieved = cursor.getInt(cursor.getColumnIndexOrThrow("achieved")) == 1
+                    achieved = cursor.getInt(cursor.getColumnIndexOrThrow("achieved")) == 1,
+                    objectId = cursor.getLong(cursor.getColumnIndexOrThrow("object_id"))
                 )
             )
         }
         cursor.close()
         return goals
+    }
+
+    fun getGoalsCount(): Int {
+        return countByQuery(readableDatabase, "SELECT COUNT(*) FROM goals", emptyArray())
+    }
+
+    // Achievements
+    fun getUnlockedAchievementIds(): Set<String> {
+        val result = mutableSetOf<String>()
+        val cursor = readableDatabase.rawQuery("SELECT id FROM achievements", null)
+        while (cursor.moveToNext()) {
+            result.add(cursor.getString(0))
+        }
+        cursor.close()
+        return result
+    }
+
+    /**
+     * Сохраняет достижение один раз. Возвращает true, если оно было получено сейчас.
+     */
+    fun unlockAchievement(id: String, unlockedAt: Long = System.currentTimeMillis()): Boolean {
+        val values = ContentValues().apply {
+            put("id", id)
+            put("unlocked_at", unlockedAt)
+        }
+        val rowId = writableDatabase.insertWithOnConflict(
+            "achievements", null, values, SQLiteDatabase.CONFLICT_IGNORE
+        )
+        return rowId != -1L
     }
 
     fun deleteGoal(id: Long) {

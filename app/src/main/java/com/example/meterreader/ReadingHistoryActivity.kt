@@ -72,8 +72,11 @@ class ReadingHistoryActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        meters = dbHelper.getAllMeters()
-        allItems = ReadingHistoryFilter.buildItems(dbHelper.getAllReadings(), meters)
+        val currentObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
+        meters = if (currentObjectId > 0L) dbHelper.getAllMeters(currentObjectId) else dbHelper.getAllMeters()
+        val meterIds = meters.map { it.id }.toSet()
+        val readings = dbHelper.getAllReadings().filter { it.meterId in meterIds }
+        allItems = ReadingHistoryFilter.buildItems(readings, meters)
     }
 
     private fun setupSpinners() {
@@ -201,7 +204,11 @@ class ReadingHistoryActivity : BaseActivity() {
             .setPositiveButton(R.string.delete) { _, _ ->
                 dbHelper.deleteReading(item.reading.id)
                 WidgetUpdater.updateAll(this)
-                allItems = ReadingHistoryFilter.buildItems(dbHelper.getAllReadings(), meters)
+                val meterIds = meters.map { it.id }.toSet()
+                allItems = ReadingHistoryFilter.buildItems(
+                    dbHelper.getAllReadings().filter { it.meterId in meterIds },
+                    meters
+                )
                 render()
                 Toast.makeText(this, R.string.history_deleted, Toast.LENGTH_SHORT).show()
             }

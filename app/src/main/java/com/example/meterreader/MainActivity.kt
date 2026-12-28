@@ -49,6 +49,8 @@ class MainActivity : BaseActivity() {
     private lateinit var btnExportExcel: Button
     private lateinit var btnSettings: Button
     private lateinit var btnSupport: Button
+    private lateinit var btnObjects: Button
+    private lateinit var btnAchievements: Button
     private lateinit var tvTotalMonth: TextView
     private lateinit var spinnerObjects: Spinner
     private lateinit var cardTip: View
@@ -59,6 +61,7 @@ class MainActivity : BaseActivity() {
     private var currentObjectId = 0L
     private var objectsList = listOf<ObjectData>()
     private var objectAdapter: ArrayAdapter<ObjectData>? = null
+    private var isRefreshingObjects = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +78,8 @@ class MainActivity : BaseActivity() {
         btnExportExcel = findViewById(R.id.btnExportExcel)
         btnSettings = findViewById(R.id.btnSettings)
         btnSupport = findViewById(R.id.btnSupport)
+        btnObjects = findViewById(R.id.btnObjects)
+        btnAchievements = findViewById(R.id.btnAchievements)
         tvTotalMonth = findViewById(R.id.tvTotalMonth)
         spinnerObjects = findViewById(R.id.spinnerObjects)
         cardTip = findViewById(R.id.cardTip)
@@ -88,24 +93,12 @@ class MainActivity : BaseActivity() {
 
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        objectsList = dbHelper.getAllObjects()
-        objectAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, objectsList)
-        objectAdapter!!.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerObjects.adapter = objectAdapter
-
-        val savedObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
-        val initialObject = objectsList.find { it.id == savedObjectId }
-            ?: objectsList.find { it.isDefault }
-            ?: objectsList.firstOrNull()
-        if (initialObject != null) {
-            currentObjectId = initialObject.id
-            spinnerObjects.setSelection(objectsList.indexOf(initialObject))
-            saveCurrentObjectId(currentObjectId)
-        }
-
         spinnerObjects.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                currentObjectId = objectsList[position].id
+                if (isRefreshingObjects) return
+                val selected = objectsList.getOrNull(position) ?: return
+                if (selected.id == currentObjectId) return
+                currentObjectId = selected.id
                 saveCurrentObjectId(currentObjectId)
                 WidgetUpdater.updateAll(this@MainActivity)
                 loadMeters()
@@ -113,6 +106,7 @@ class MainActivity : BaseActivity() {
             }
             override fun onNothingSelected(parent: AdapterView<*>) {}
         }
+        refreshObjects()
 
         fabAdd.setOnClickListener {
             startActivity(Intent(this, AddMeterActivity::class.java))
@@ -145,6 +139,14 @@ class MainActivity : BaseActivity() {
 
         btnSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        btnObjects.setOnClickListener {
+            startActivity(Intent(this, ObjectsActivity::class.java))
+        }
+
+        btnAchievements.setOnClickListener {
+            startActivity(Intent(this, com.example.meterreader.ui.achievements.AchievementsActivity::class.java))
         }
 
         val btnVK = findViewById<Button>(R.id.btnVK)
@@ -246,9 +248,32 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshObjects()
         loadMeters()
         loadTip()
         WidgetUpdater.updateAll(this)
+    }
+
+    private fun refreshObjects() {
+        val freshObjects = dbHelper.getAllObjects()
+        val savedObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
+        val targetObject = freshObjects.find { it.id == savedObjectId }
+            ?: freshObjects.find { it.id == currentObjectId && currentObjectId != 0L }
+            ?: freshObjects.find { it.isDefault }
+            ?: freshObjects.firstOrNull()
+        isRefreshingObjects = true
+        objectsList = freshObjects
+        objectAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, objectsList)
+        objectAdapter!!.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerObjects.adapter = objectAdapter
+        if (targetObject != null) {
+            currentObjectId = targetObject.id
+            saveCurrentObjectId(currentObjectId)
+            spinnerObjects.setSelection(objectsList.indexOf(targetObject))
+        } else {
+            currentObjectId = 0L
+        }
+        isRefreshingObjects = false
     }
 
     private fun saveCurrentObjectId(objectId: Long) {
@@ -315,24 +340,13 @@ class MainActivity : BaseActivity() {
     private fun updateTotalForCurrentMonth() {
         val meters = dbHelper.getAllMeters(currentObjectId)
         val readings = dbHelper.getAllReadings()
-        val currentMonth = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(Date())
-        var totalMonth = 0f
-
-        for (meter in meters) {
-            val allReadings = readings.filter { it.meterId == meter.id }.sortedBy { it.date }
-            val monthReadings = allReadings.filter { it.date.startsWith(currentMonth) }
-            if (monthReadings.isNotEmpty()) {
-                val lastOfMonth = monthReadings.last()
-                val previous = allReadings.lastOrNull { it.date < currentMonth }
-                val prevValue = previous?.value ?: meter.initialReading
-                val diff = lastOfMonth.value - prevValue
-                // Отрицательная разница не входит в расчёт: данные требуют проверки.
-                if (diff > 0f) {
-                    totalMonth += diff * meter.tariff
-                }
-            }
-        }
-        tvTotalMonth.text = "%.2f ₽".format(totalMonth)
+        val currentMonth = SimpleDateFormat("yyyy-MM", Locale.ROOT).format(Date())
+        val monthCost = com.example.meterreader.utils.MonthlyCostCalculator.calculate(
+            meters = meters,
+            readings = readings,
+            monthKey = currentMonth
+        )
+        tvTotalMonth.text = String.format(Locale.ROOT, "%.2f ₽", monthCost.totalCost)
     }
 
     private fun loadTip() {
@@ -377,38 +391,60 @@ class MainActivity : BaseActivity() {
         val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         val lastVersion = prefs.getInt("last_version_code", 0)
         val currentVersion = packageManager.getPackageInfo(packageName, 0).versionCode
-        if (currentVersion > lastVersion && lastVersion < 14) {
+        if (currentVersion > lastVersion) {
             AlertDialog.Builder(this)
-                .setTitle("Что нового в 1.0.7?")
-                .setMessage("✨ Мультиобъектный учёт\n📊 Виджеты\n💡 Советы по экономии\n💬 Чат поддержки\n🎨 Улучшенный интерфейс")
-                .setPositiveButton("Понятно", null)
+                .setTitle(getString(R.string.changelog_1_1_0_title))
+                .setMessage(getString(R.string.changelog_1_1_0_text))
+                .setPositiveButton(getString(R.string.changelog_ok), null)
                 .show()
             prefs.edit().putInt("last_version_code", currentVersion).apply()
         }
     }
 
+    private fun formatDecimal(value: Float): String {
+        return String.format(Locale.ROOT, "%.2f", value)
+    }
+
     private fun exportToCSV() {
         try {
-            val meters = dbHelper.getAllMeters(currentObjectId)
+            val objects = dbHelper.getAllObjects()
+            val meters = dbHelper.getAllMeters()
             val readings = dbHelper.getAllReadings()
             val downloadsDir = getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath
             val file = File(downloadsDir, "meter_readings_${System.currentTimeMillis()}.csv")
 
-            FileWriter(file).use { writer ->
+            java.io.OutputStreamWriter(java.io.FileOutputStream(file), Charsets.UTF_8).use { writer ->
+                // BOM помогает Excel открыть русский CSV в правильной кодировке.
+                writer.write("\uFEFF")
                 CSVWriter(writer).use { csvWriter ->
                     csvWriter.writeNext(arrayOf(
-                        "ID счётчика", "Название", "Тип", "Дата", "Показания", "Разница", "Стоимость"
+                        "Объект", "ID счётчика", "Название", "Тип", "Дата", "Показания", "Разница", "Стоимость"
                     ))
-                    for (meter in meters) {
-                        val meterReadings = readings.filter { it.meterId == meter.id }
-                        for (i in meterReadings.indices) {
-                            val reading = meterReadings[i]
-                            val diff = if (i > 0) reading.value - meterReadings[i-1].value else reading.value - meter.initialReading
-                            val cost = diff * meter.tariff
-                            csvWriter.writeNext(arrayOf(
-                                meter.id.toString(), meter.name, meter.type, reading.date,
-                                reading.value.toString(), diff.toString(), "%.2f".format(cost)
-                            ))
+                    for (obj in objects) {
+                        val objectMeters = meters.filter { it.objectId == obj.id }
+                        for (meter in objectMeters) {
+                            val meterReadings = readings
+                                .filter { it.meterId == meter.id }
+                                .sortedWith(compareBy<Reading> { it.date }.thenBy { it.id })
+                            for (i in meterReadings.indices) {
+                                val reading = meterReadings[i]
+                                val diff = if (i > 0) {
+                                    reading.value - meterReadings[i - 1].value
+                                } else {
+                                    reading.value - meter.initialReading
+                                }
+                                val cost = diff * meter.tariff
+                                csvWriter.writeNext(arrayOf(
+                                    obj.name,
+                                    meter.id.toString(),
+                                    meter.name,
+                                    meter.type,
+                                    reading.date,
+                                    formatDecimal(reading.value),
+                                    formatDecimal(diff),
+                                    formatDecimal(cost)
+                                ))
+                            }
                         }
                     }
                 }
@@ -421,33 +457,39 @@ class MainActivity : BaseActivity() {
 
     private fun exportToExcel() {
         try {
-            val meters = dbHelper.getAllMeters(currentObjectId)
+            val objects = dbHelper.getAllObjects()
+            val meters = dbHelper.getAllMeters()
             val readings = dbHelper.getAllReadings()
             val workbook: Workbook = XSSFWorkbook()
             val sheet = workbook.createSheet("Показания")
             val headerRow = sheet.createRow(0)
-            headerRow.createCell(0).setCellValue("ID счётчика")
-            headerRow.createCell(1).setCellValue("Название")
-            headerRow.createCell(2).setCellValue("Тип")
-            headerRow.createCell(3).setCellValue("Дата")
-            headerRow.createCell(4).setCellValue("Показания")
-            headerRow.createCell(5).setCellValue("Разница")
-            headerRow.createCell(6).setCellValue("Стоимость")
+            val headers = listOf("Объект", "ID счётчика", "Название", "Тип", "Дата", "Показания", "Разница", "Стоимость")
+            headers.forEachIndexed { index, title -> headerRow.createCell(index).setCellValue(title) }
             var rowNum = 1
-            for (meter in meters) {
-                val meterReadings = readings.filter { it.meterId == meter.id }
-                for (i in meterReadings.indices) {
-                    val reading = meterReadings[i]
-                    val diff = if (i > 0) reading.value - meterReadings[i-1].value else reading.value - meter.initialReading
-                    val cost = diff * meter.tariff
-                    val row = sheet.createRow(rowNum++)
-                    row.createCell(0).setCellValue(meter.id.toDouble())
-                    row.createCell(1).setCellValue(meter.name)
-                    row.createCell(2).setCellValue(meter.type)
-                    row.createCell(3).setCellValue(reading.date)
-                    row.createCell(4).setCellValue(reading.value.toDouble())
-                    row.createCell(5).setCellValue(diff.toDouble())
-                    row.createCell(6).setCellValue(cost.toDouble())
+            for (obj in objects) {
+                val objectMeters = meters.filter { it.objectId == obj.id }
+                for (meter in objectMeters) {
+                    val meterReadings = readings
+                        .filter { it.meterId == meter.id }
+                        .sortedWith(compareBy<Reading> { it.date }.thenBy { it.id })
+                    for (i in meterReadings.indices) {
+                        val reading = meterReadings[i]
+                        val diff = if (i > 0) {
+                            reading.value - meterReadings[i - 1].value
+                        } else {
+                            reading.value - meter.initialReading
+                        }
+                        val cost = diff * meter.tariff
+                        val row = sheet.createRow(rowNum++)
+                        row.createCell(0).setCellValue(obj.name)
+                        row.createCell(1).setCellValue(meter.id.toDouble())
+                        row.createCell(2).setCellValue(meter.name)
+                        row.createCell(3).setCellValue(meter.type)
+                        row.createCell(4).setCellValue(reading.date)
+                        row.createCell(5).setCellValue(reading.value.toDouble())
+                        row.createCell(6).setCellValue(diff.toDouble())
+                        row.createCell(7).setCellValue(cost.toDouble())
+                    }
                 }
             }
             val downloadsDir = getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath

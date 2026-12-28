@@ -20,6 +20,22 @@ class WidgetGraphDataTest {
     }
 
     @Test
+    fun selectMeterWithReadingsPrefersLatestReadingAndIgnoresOtherObjects() {
+        val meters = listOf(
+            Meter(id = 1, name = "Вода", type = "Вода", objectId = 2),
+            Meter(id = 2, name = "Свет", type = "Свет", objectId = 2)
+        )
+        val readings = listOf(
+            Reading(id = 1, meterId = 1, value = 10f, date = "2026-03-10"),
+            Reading(id = 2, meterId = 2, value = 20f, date = "2026-03-15"),
+            Reading(id = 3, meterId = 99, value = 30f, date = "2026-04-01")
+        )
+        assertEquals(2L, WidgetGraphData.selectMeter(meters, readings)?.id)
+        assertEquals(1L, WidgetGraphData.selectMeter(meters, listOf(Reading(id = 3, meterId = 99, value = 1f, date = "2026-04-01")))?.id)
+        assertNull(WidgetGraphData.selectMeter(emptyList(), readings))
+    }
+
+    @Test
     fun lastValuesFiltersByMeterAndSortsByDate() {
         val readings = listOf(
             Reading(id = 1, meterId = 1, value = 30f, date = "2026-03-10"),

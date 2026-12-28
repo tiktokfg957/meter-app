@@ -125,4 +125,47 @@
     <string name="pro_demo">Демо-версия. Оплата пока не подключена.</string>
     <string name="pro_coming_soon">Скоро будет доступно</string>
     <string name="pro_trial_info">Для активации пробного периода перейдите в настройки → PRO версия</string>
+
+    <!-- Объекты учёта -->
+    <string name="objects_title">Объекты учёта</string>
+    <string name="objects_button">Объекты учёта</string>
+    <string name="objects_hint">Объектов: %1$d. Нажмите на объект, чтобы выбрать его.</string>
+    <string name="objects_meter_count">Счётчиков: %1$d</string>
+    <string name="object_add_button">+ Добавить объект</string>
+    <string name="object_add_title">Новый объект</string>
+    <string name="object_edit_title">Изменить название</string>
+    <string name="object_edit_button">Переименовать</string>
+    <string name="object_name_hint">Название объекта</string>
+    <string name="object_name_empty">Введите название объекта</string>
+    <string name="object_name_duplicate">Объект с таким названием уже есть</string>
+    <string name="object_added">Объект добавлен</string>
+    <string name="object_updated">Название объекта изменено</string>
+    <string name="object_current_badge">Текущий</string>
+    <string name="object_selected">Выбран объект: %1$s</string>
+    <string name="object_delete_title">Удалить объект?</string>
+    <string name="object_delete_title_name">Удалить объект «%1$s»?</string>
+    <string name="object_delete_empty_message">Объект «%1$s» будет удалён. В нём нет счётчиков и целей.</string>
+    <string name="object_delete_last_error">Нельзя удалить единственный объект учёта</string>
+    <string name="object_delete_data_summary">В объекте есть данные: счётчиков — %1$d, показаний — %2$d, целей — %3$d.\n\nВыберите «Перенести счётчики», чтобы сохранить данные в другом объекте, или «Удалить с данными» для удаления после дополнительного подтверждения.</string>
+    <string name="object_move_data">Перенести счётчики</string>
+    <string name="object_move_choose_title">Перенести данные в объект</string>
+    <string name="object_moved_to">Данные перенесены в объект «%1$s»</string>
+    <string name="object_delete_with_data">Удалить с данными</string>
+    <string name="object_delete_final_title">Подтвердите удаление данных</string>
+    <string name="object_delete_final_message">Объект «%1$s» и связанные данные (счётчиков — %2$d, показаний — %3$d, целей — %4$d) будут удалены безвозвратно. Отменить это действие нельзя.</string>
+    <string name="object_delete_confirm_button">Удалить безвозвратно</string>
+    <string name="object_deleted">Объект удалён</string>
+
+    <!-- Достижения 1.1.0 -->
+    <string name="achievements_user_title">Титул: %1$s</string>
+    <string name="achievements_overall_progress">Получено достижений: %1$d из %2$d</string>
+    <string name="achievements_next_title">Следующий титул: %1$s — ещё достижений: %2$d</string>
+    <string name="achievement_progress_value">Прогресс: %1$d из %2$d</string>
+    <string name="achievements_notification_channel">Достижения</string>
+    <string name="achievements_notification_channel_desc">Уведомления о новых достижениях</string>
+
+    <!-- Приветственное окно 1.1.0 -->
+    <string name="changelog_1_1_0_title">Что нового в 1.1.0?</string>
+    <string name="changelog_1_1_0_text">🏠 Объекты учёта — создавайте квартиры, дачи, гаражи и переключайтесь между ними. У каждого объекта свои счётчики, показания, история, статистика и цели.\n🏆 Мои достижения — 8 достижений с отдельными карточками, значками, прогрессом и титулами.\n📊 Статистика по типам ресурсов и история показаний с поиском и фильтрами.\n🔔 Напоминания о передаче показаний.\n📱 Виджеты графика и месячной стоимости по выбранному объекту.\n📤 Экспорт CSV и Excel по всем объектам с разделением по объектам.\n🗑 Подтверждения удаления и улучшения интерфейса.</string>
+    <string name="changelog_ok">Понятно</string>
 </resources>

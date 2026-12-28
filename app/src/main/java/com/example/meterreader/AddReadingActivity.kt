@@ -66,9 +66,7 @@ class AddReadingActivity : AppCompatActivity() {
             }
             val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
             dbHelper.insertReading(Reading(meterId = meterId, value = reading, date = date))
-            dbHelper.getMeter(meterId)?.let { meter ->
-                AchievementManager.updateStreak(dbHelper, meter.objectId)
-            }
+            AchievementManager.evaluate(this, dbHelper)
             WidgetUpdater.updateAll(this)
             refreshHistory()
             Toast.makeText(this, "Показание добавлено", Toast.LENGTH_SHORT).show()

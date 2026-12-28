@@ -106,6 +106,12 @@ class StatisticsActivity : BaseActivity() {
         val objectAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, objectNames)
         objectAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerObject.adapter = objectAdapter
+        val savedObjectId = getSharedPreferences("settings", MODE_PRIVATE).getLong("current_object_id", -1L)
+        val savedIndex = objects.indexOfFirst { it.id == savedObjectId }
+        if (savedIndex >= 0) {
+            selectedObjectId = savedObjectId
+            spinnerObject.setSelection(savedIndex + 1)
+        }
 
         val metricAdapter = ArrayAdapter(
             this,

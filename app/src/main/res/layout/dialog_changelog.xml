@@ -10,7 +10,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="🎉 Что нового в 1.0.6?"
+        android:text="🎉 Что нового в 1.1.0?"
         android:textSize="26sp"
         android:textStyle="bold"
         android:textColor="@color/text_primary"
@@ -20,7 +20,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="✨ Мультиобъектный учёт – теперь вы можете вести показания для квартиры, дачи и других объектов.\n📊 Расширенные виджеты – следите за расходами прямо с рабочего стола.\n💡 Персонализированные советы по экономии.\n🎨 Улучшенная анимация и подсказки."
+        android:text="🏠 Объекты учёта: создавайте квартиры, дачи, гаражи и переключайтесь между ними.\n🏆 Мои достижения: карточки, значки, прогресс и титулы.\n📊 Статистика по типам ресурсов и история показаний.\n🔔 Напоминания о передаче показаний.\n📱 Виджеты графика и стоимости за месяц.\n🗑 Подтверждения удаления и улучшения интерфейса."
         android:textSize="16sp"
         android:textColor="@color/text_secondary"
         android:lineSpacingExtra="6dp"

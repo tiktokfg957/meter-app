@@ -229,6 +229,32 @@
 
     </LinearLayout>
 
+    <!-- Третья строка кнопок: объекты и достижения -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <Button
+            android:id="@+id/btnObjects"
+            style="@style/WinterButtonOutlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="@string/objects_button" />
+
+        <Button
+            android:id="@+id/btnAchievements"
+            style="@style/WinterButtonOutlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="@string/achievements_title" />
+    </LinearLayout>
+
     <!-- Карточка VK-паблика -->
     <androidx.cardview.widget.CardView
         android:id="@+id/cardVK"

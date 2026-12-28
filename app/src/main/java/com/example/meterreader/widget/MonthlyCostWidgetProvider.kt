@@ -30,28 +30,17 @@ class MonthlyCostWidgetProvider : AppWidgetProvider() {
             val meters = dbHelper.getAllMeters(currentObjectId)
             val readings = dbHelper.getAllReadings()
             val currentMonth = SimpleDateFormat("yyyy-MM", Locale.ROOT).format(Date())
-            var totalMonth = 0f
-
-            for (meter in meters) {
-                val allReadings = readings.filter { it.meterId == meter.id }.sortedBy { it.date }
-                val monthReadings = allReadings.filter { it.date.startsWith(currentMonth) }
-                if (monthReadings.isNotEmpty()) {
-                    val lastOfMonth = monthReadings.last()
-                    val previous = allReadings.lastOrNull { it.date < currentMonth }
-                    val prevValue = previous?.value ?: meter.initialReading
-                    val diff = lastOfMonth.value - prevValue
-                    // Отрицательную разницу не включаем в расчёт: данные требуют проверки.
-                    if (diff > 0f) {
-                        totalMonth += diff * meter.tariff
-                    }
-                }
-            }
+            val monthCost = com.example.meterreader.utils.MonthlyCostCalculator.calculate(
+                meters = meters,
+                readings = readings,
+                monthKey = currentMonth
+            )
 
             val views = RemoteViews(appContext.packageName, R.layout.widget_monthly_cost)
-            val amountText = if (meters.isEmpty()) {
+            val amountText = if (meters.isEmpty() || !monthCost.hasData) {
                 appContext.getString(R.string.no_data)
             } else {
-                String.format(Locale.ROOT, "%.2f ₽", totalMonth)
+                String.format(Locale.ROOT, "%.2f ₽", monthCost.totalCost)
             }
             views.setTextViewText(R.id.widget_amount, amountText)
 

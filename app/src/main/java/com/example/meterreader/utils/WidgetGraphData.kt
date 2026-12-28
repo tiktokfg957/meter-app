@@ -14,6 +14,19 @@ object WidgetGraphData {
     fun selectMeter(meters: List<Meter>): Meter? = meters.firstOrNull()
 
     /**
+     * Выбирает счётчик выбранного объекта с самой свежей датой показания.
+     * Если показаний нет, возвращает первый счётчик объекта. Чужие счётчики не учитываются.
+     */
+    fun selectMeter(meters: List<Meter>, readings: List<Reading>): Meter? {
+        if (meters.isEmpty()) return null
+        val meterIds = meters.map { it.id }.toSet()
+        val latest = readings
+            .filter { it.meterId in meterIds }
+            .maxWithOrNull(compareBy<Reading> { it.date }.thenBy { it.id })
+        return meters.firstOrNull { it.id == latest?.meterId } ?: meters.first()
+    }
+
+    /**
      * Последние [limit] показаний счётчика в порядке возрастания даты.
      */
     fun lastValues(readings: List<Reading>, meterId: Long, limit: Int = MAX_POINTS): List<Float> {
