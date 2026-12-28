@@ -9,7 +9,7 @@ import com.example.meterreader.utils.ReminderManager
 import com.example.meterreader.utils.ReminderSchedule
 import java.time.LocalDateTime
 
-class ReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
+open class ReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
 
     override fun doWork(): Result {
         val context = applicationContext

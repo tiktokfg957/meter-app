@@ -12,6 +12,9 @@ import java.util.concurrent.TimeUnit
 object ReminderManager {
     private const val WORK_NAME = "reminder_work"
 
+    // Имя периодической задачи из старой версии приложения (класс com.example.meterreader.ReminderWorker).
+    private const val LEGACY_WORK_NAME = "reminder"
+
     const val PREFS_NAME = "settings"
     const val KEY_REMINDER_DAY = "reminder_day"
     const val KEY_REMINDER_ENABLED = "reminder_enabled"
@@ -21,10 +24,11 @@ object ReminderManager {
 
     /**
      * Переносит настройку из старого файла reminder_prefs в settings.
+     * Возвращает true, если настройка была перенесена в этом вызове.
      */
-    fun migrateLegacyPrefs(context: Context) {
+    fun migrateLegacyPrefs(context: Context): Boolean {
         val settings = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        if (settings.contains(KEY_REMINDER_ENABLED) || settings.contains(KEY_REMINDER_DAY)) return
+        if (settings.contains(KEY_REMINDER_ENABLED) || settings.contains(KEY_REMINDER_DAY)) return false
         val legacy = context.getSharedPreferences(LEGACY_PREFS_NAME, Context.MODE_PRIVATE)
         val legacyDay = legacy.getInt(KEY_REMINDER_DAY, -1)
         if (legacyDay in 1..31) {
@@ -32,6 +36,29 @@ object ReminderManager {
                 .putInt(KEY_REMINDER_DAY, legacyDay)
                 .putBoolean(KEY_REMINDER_ENABLED, true)
                 .apply()
+            return true
+        }
+        return false
+    }
+
+    /**
+     * Безопасная совместимость с задачами WorkManager старой версии.
+     * Старая задача "reminder" ссылалась на корневой класс ReminderWorker: отменяем её,
+     * чтобы не оставался лишний 30-дневный цикл. Задача "reminder_work" использует
+     * тот же класс workers.ReminderWorker, поэтому она продолжает работать с новой логикой;
+     * при переносе старой настройки перепланируем её. Если напоминание выключено,
+     * отменяем оставшуюся старую задачу "reminder_work".
+     */
+    fun migrateLegacyWork(context: Context) {
+        val workManager = WorkManager.getInstance(context)
+        workManager.cancelUniqueWork(LEGACY_WORK_NAME)
+        val migrated = migrateLegacyPrefs(context)
+        if (!isReminderEnabled(context)) {
+            workManager.cancelUniqueWork(WORK_NAME)
+            return
+        }
+        if (migrated) {
+            scheduleReminder(context)
         }
     }
 
