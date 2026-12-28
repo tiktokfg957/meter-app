@@ -1,9 +1,14 @@
 package com.example.meterreader
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.meterreader.databinding.ActivitySettingsBinding
 import com.example.meterreader.utils.ReminderManager
 import com.example.meterreader.utils.ThemeManager
@@ -11,6 +16,17 @@ import com.example.meterreader.utils.ThemeManager
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            saveReminder(enabled = true)
+        } else {
+            binding.switchReminderEnabled.isChecked = false
+            saveReminder(enabled = false)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applySavedTheme(this)
@@ -23,24 +39,57 @@ class SettingsActivity : AppCompatActivity() {
         supportActionBar?.title = "Настройки"
 
         setupThemeSelector()
+        setupReminderSelector()
+    }
 
-        // === Настройка напоминаний ===
+    private fun setupReminderSelector() {
+        ReminderManager.migrateLegacyPrefs(this)
+
         val days = (1..31).map { it.toString() }.toTypedArray()
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, days)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerReminderDay.adapter = adapter
 
-        val prefs = getSharedPreferences("reminder_prefs", MODE_PRIVATE)
-        val savedDay = prefs.getInt("reminder_day", -1)
-        if (savedDay != -1) {
-            binding.spinnerReminderDay.setSelection(savedDay - 1)
+        val savedDay = ReminderManager.getReminderDay(this)
+        binding.spinnerReminderDay.setSelection(savedDay - 1)
+
+        val enabled = ReminderManager.isReminderEnabled(this)
+        binding.switchReminderEnabled.isChecked = enabled
+        binding.spinnerReminderDay.isEnabled = enabled
+
+        binding.switchReminderEnabled.setOnCheckedChangeListener { _, isChecked ->
+            binding.spinnerReminderDay.isEnabled = isChecked
         }
 
         binding.btnSaveReminder.setOnClickListener {
-            val selectedDay = binding.spinnerReminderDay.selectedItemPosition + 1
-            prefs.edit().putInt("reminder_day", selectedDay).apply()
-            ReminderManager.scheduleReminder(this)
-            Toast.makeText(this, "Напоминание установлено на $selectedDay число", Toast.LENGTH_SHORT).show()
+            val enabledNow = binding.switchReminderEnabled.isChecked
+            if (enabledNow && needsNotificationPermission()) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                saveReminder(enabledNow)
+            }
+        }
+    }
+
+    private fun needsNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) != PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun saveReminder(enabled: Boolean) {
+        val selectedDay = binding.spinnerReminderDay.selectedItemPosition + 1
+        ReminderManager.setReminder(this, selectedDay, enabled)
+        if (enabled) {
+            Toast.makeText(
+                this,
+                getString(R.string.reminder_saved_day, selectedDay),
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            Toast.makeText(this, R.string.reminder_disabled, Toast.LENGTH_SHORT).show()
         }
     }
 

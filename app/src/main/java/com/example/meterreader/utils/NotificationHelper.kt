@@ -1,18 +1,21 @@
 package com.example.meterreader.utils
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.example.meterreader.MainActivity
 import com.example.meterreader.R
 
 class NotificationHelper(private val context: Context) {
     private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    private val CHANNEL_ID = "reading_reminder_channel"
+    private val channelId = "reading_reminder_channel"
 
     init {
         createNotificationChannel()
@@ -21,17 +24,27 @@ class NotificationHelper(private val context: Context) {
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Напоминания о показаниях",
+                channelId,
+                context.getString(R.string.reminder_notification_channel),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Напоминает о необходимости передать показания"
+                description = context.getString(R.string.reminder_notification_channel_desc)
             }
             notificationManager.createNotificationChannel(channel)
         }
     }
 
-    fun showReminder() {
+    private fun hasNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun showReminder(missingMeterNames: List<String> = emptyList()) {
+        if (!hasNotificationPermission()) return
+
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -40,9 +53,23 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setContentTitle("Передайте показания!")
-            .setContentText("Сегодня последний день подачи показаний. Не забудьте обновить данные в приложении.")
+        val text = if (missingMeterNames.isEmpty()) {
+            context.getString(R.string.reminder_notification_text)
+        } else {
+            val shown = missingMeterNames.take(3)
+            val more = missingMeterNames.size - shown.size
+            val names = if (more > 0) {
+                "${shown.joinToString(", ")} ${context.getString(R.string.reminder_notification_more, more)}"
+            } else {
+                shown.joinToString(", ")
+            }
+            context.getString(R.string.reminder_notification_text_missing, names)
+        }
+
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setContentTitle(context.getString(R.string.reminder_notification_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)

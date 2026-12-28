@@ -79,6 +79,22 @@
     <string name="tag">Тег</string>
     <string name="telegram_channel">📢 Наш Telegram-канал: новости и советы</string>
 
+    <!-- Напоминания -->
+    <string name="reminder_section_title">Напоминание о показаниях</string>
+    <string name="reminder_enable">Включить напоминание</string>
+    <string name="reminder_day_label">День напоминания</string>
+    <string name="save_reminder_day">Сохранить</string>
+    <string name="reminder_hint">Напоминание приходит в 10:00. Если показания за месяц уже внесены, оно не показывается. Если в месяце меньше дней, напоминание придёт в последний день месяца.</string>
+    <string name="reminder_saved_day">Напоминание установлено на %1$d число</string>
+    <string name="reminder_disabled">Напоминание отключено</string>
+    <string name="reminder_permission_denied">Нет разрешения на уведомления. Разрешите уведомления в настройках устройства.</string>
+    <string name="reminder_notification_title">Пора передать показания</string>
+    <string name="reminder_notification_text">Передайте показания счётчиков за этот месяц.</string>
+    <string name="reminder_notification_text_missing">Не внесены показания: %1$s</string>
+    <string name="reminder_notification_more">и ещё %1$d</string>
+    <string name="reminder_notification_channel">Напоминания о показаниях</string>
+    <string name="reminder_notification_channel_desc">Напоминает о необходимости передать показания</string>
+
     <!-- PRO версия -->
     <string name="pro_title">PRO версия</string>
     <string name="pro_features">✨ Расширенная статистика:\n   • Прогноз расхода на следующий месяц\n   • Сравнение с прошлым годом\n   • Экспорт статистики в PDF\n📊 Экспорт в Excel\n🎨 Дополнительные темы оформления</string>
